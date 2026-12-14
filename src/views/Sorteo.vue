@@ -975,7 +975,7 @@ function exportarListadoPDF() {
       <div>
         <div class="hero-kicker">Universidad Tecnológica de Xicotepec de Juárez · División de Mantenimiento Industrial</div>
         <div class="hero-title">Listado de Casilleros Asignados por Grupo</div>
-        <div class="hero-sub">Cuatrimestre ${config.value.periodo} · Dra. Irasema Carrera Muñoz</div>
+        <div class="hero-sub">Cuatrimestre ${config.value.periodo}</div>
       </div>
     </div>
     <div class="hero-right">
