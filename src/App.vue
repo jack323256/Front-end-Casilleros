@@ -50,6 +50,16 @@
               </router-link>
             </li>
             <li class="nav-item">
+              <router-link
+                to="/sorteo"
+                class="nav-link px-3"
+                active-class="active"
+                @click="closeNavbar"
+              >
+                <i class="bi bi-shuffle me-1"></i> Sorteo
+              </router-link>
+            </li>
+            <li class="nav-item">
               <router-link 
                 to="/bitacora" 
                 class="nav-link px-3" 
@@ -508,10 +518,19 @@ export default {
       return !this.matriculaExistente && !this.casilleroOcupado
     }
   },
+
+  watch: {
+    '$route.path'(newPath) {
+      if (newPath === '/') {
+        this.loadAssignments()
+      }
+    }
+  },
   mounted() {
     this.loadAssignments()
     this.form.periodo = this.periodosDisponibles[2].value
   },
+  
   methods: {
 
     obtenerUrlImagen(rutaFoto) {
@@ -662,6 +681,8 @@ export default {
     }
   }
 }
+
+  
 </script>
 
 <style>
