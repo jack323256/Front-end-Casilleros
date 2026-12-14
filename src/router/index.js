@@ -8,6 +8,7 @@ import Prestamos from '../views/Prestamos.vue'
 import Aulas from '../views/Aulas.vue'
 import Evidencias_Mateniminto from '../views/Evidencias_Mateniminto.vue'  // ← NUEVA IMPORTACIÓN
 import Reporte_Horarios from '../views/Reporte_Horarios.vue'; // Asegúrate de que la ruta del archivo sea correcta
+import Sorteo from '../views/Sorteo.vue'
 
 
 const routes = [
@@ -19,7 +20,8 @@ const routes = [
   { path: '/prestamos', component: Prestamos },
   { path: '/aulas', component: Aulas },
   { path: '/evidencias-mantenimiento', component: Evidencias_Mateniminto },  // ← NUEVA RUTA
-  { path: '/reporte-horarios', component: Reporte_Horarios }  // ← NUEVA RUTA
+  { path: '/reporte-horarios', component: Reporte_Horarios },  // ← NUEVA RUTA
+  { path: '/sorteo', component: Sorteo }
 ]
 
 const router = createRouter({
