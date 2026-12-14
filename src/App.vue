@@ -200,8 +200,8 @@
                       </span>
                     </td>
                     <td class="d-none d-md-table-cell">
-                      <span class="badge" :class="item.en_uso === 'Si' ? 'bg-primary' : 'bg-warning'">
-                        {{ item.en_uso || 'No' }}
+                      <span class="badge" :class="estaReclamado(item) ? 'bg-primary' : 'bg-warning text-dark'">
+                        {{ estaReclamado(item) ? 'Sí' : 'No' }}
                       </span>
                     </td>
                     <td class="d-none d-lg-table-cell text-center">
@@ -748,11 +748,18 @@ export default {
         toast.error('Error al eliminar')
       }
     },
+    estaReclamado(item) {
+      if (!item) return false
+      const tieneTutor = Boolean(item.tutor && item.tutor.trim() !== '' && item.tutor !== 'Por asignar')
+      const tieneFotoCredencial = Boolean(item.foto_credencial)
+      const tieneFotoCasillero = Boolean(item.foto_casillero)
+      return tieneTutor && tieneFotoCredencial && tieneFotoCasillero
+    },
     getAsignacionText(item) {
-      return item && item.alumno && item.numero_casillero ? 'Asignado' : 'Sin asignar'
+      return this.estaReclamado(item) ? 'Asignado' : 'Sin reclamar'
     },
     getAsignacionClass(item) {
-      return this.getAsignacionText(item) === 'Asignado' ? 'bg-primary' : 'bg-secondary'
+      return this.estaReclamado(item) ? 'bg-primary' : 'bg-danger'
     },
     getCuatrimestreText(cuatrimestre) {
       if (cuatrimestre === 6 || cuatrimestre === 11) {
