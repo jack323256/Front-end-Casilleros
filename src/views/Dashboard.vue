@@ -21,15 +21,15 @@
             <div class="card text-white bg-success shadow h-100">
               <div class="card-body py-4">
                 <h2 class="display-6 fw-bold mb-1">{{ asignados }}</h2>
-                <p class="mb-0 fs-6">Asignados</p>
+                <p class="mb-0 fs-6">Asignados (Reclamados)</p>
               </div>
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="card text-white bg-info shadow h-100">
+            <div class="card text-white bg-danger shadow h-100">
               <div class="card-body py-4">
-                <h2 class="display-6 fw-bold mb-1">{{ enUso }}</h2>
-                <p class="mb-0 fs-6">En Uso</p>
+                <h2 class="display-6 fw-bold mb-1">{{ sinReclamar }}</h2>
+                <p class="mb-0 fs-6">Sin reclamar</p>
               </div>
             </div>
           </div>
@@ -91,6 +91,7 @@
                 <div class="legend d-flex flex-wrap gap-3 justify-content-center">
                   <span class="legend-item small"><i class="dot available"></i> Sin asignar</span>
                   <span class="legend-item small"><i class="dot assigned"></i> Asignado</span>
+                  <span class="legend-item small"><i class="dot unclaimed"></i> Sin reclamar</span>
                 </div>
               </div>
               <div class="card-body p-2 p-md-4">
@@ -326,10 +327,20 @@ const periodosDisponibles = [
   { label: `Enero - Abril ${currentYear + 1}`, value: `Enero - Abril ${currentYear + 1}` }
 ]
 
-// Contadores (Asignado / En Uso / Sin asignar)
-const asignados = computed(() => assignments.value.length)
-const sinAsignar = computed(() => Math.max(TOTAL_CASILLEROS - asignados.value, 0))
-const enUso = computed(() => assignments.value.filter(a => a.en_uso === 'Si').length)
+// Valida si el alumno ya reclamó el casillero con información completa
+function estaReclamado(item) {
+  if (!item) return false
+  const tieneTutor = Boolean(item.tutor && item.tutor.trim() !== '' && item.tutor !== 'Por asignar')
+  const tieneFotoCredencial = Boolean(item.foto_credencial)
+  const tieneFotoCasillero = Boolean(item.foto_casillero)
+  return tieneTutor && tieneFotoCredencial && tieneFotoCasillero
+}
+
+// Contadores
+const asignados = computed(() => assignments.value.filter(a => estaReclamado(a)).length)
+const sinReclamar = computed(() => assignments.value.filter(a => !estaReclamado(a)).length)
+const enUso = computed(() => assignments.value.filter(a => estaReclamado(a)).length)
+const sinAsignar = computed(() => Math.max(TOTAL_CASILLEROS - assignments.value.length, 0))
 
 const obtenerUrlImagen = (rutaFoto) => {
   if (!rutaFoto) return ''
@@ -368,6 +379,7 @@ const doughnutOption = computed(() => ({
     itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
     data: [
       { value: asignados.value, name: 'Asignados', itemStyle: { color: '#0d6efd' } },
+      { value: sinReclamar.value, name: 'Sin reclamar', itemStyle: { color: '#dc3545' } },
       { value: sinAsignar.value, name: 'Sin asignar', itemStyle: { color: '#28a745' } }
     ]
   }]
@@ -377,16 +389,16 @@ const doughnutOption = computed(() => ({
 const barOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: '5%', right: '5%', bottom: '10%', top: '10%' },
-  xAxis: { type: 'category', data: ['Asignados', 'En Uso', 'Sin asignar'] },
+  xAxis: { type: 'category', data: ['Asignados', 'En Uso', 'Sin reclamar', 'Sin asignar'] },
   yAxis: { type: 'value', name: 'Casilleros' },
   series: [{
     type: 'bar',
-    barWidth: '60%',
+    barWidth: '55%',
     itemStyle: {
       borderRadius: [8, 8, 0, 0],
-      color: params => ['#0d6efd', '#0dcaf0', '#28a745'][params.dataIndex]
+      color: params => ['#0d6efd', '#0dcaf0', '#dc3545', '#28a745'][params.dataIndex]
     },
-    data: [asignados.value, enUso.value, sinAsignar.value],
+    data: [asignados.value, enUso.value, sinReclamar.value, sinAsignar.value],
     label: { show: true, position: 'top', fontSize: 16, fontWeight: 'bold' }
   }]
 }))
@@ -407,7 +419,7 @@ const hallwayOption = computed(() => {
     for (let row = 0; row < 5; row++) {
       if (lockerNum > CASILLEROS_POR_PARED) break
       const item = occupiedMap.get(lockerNum)
-      const status = item ? 1 : 0
+      const status = item ? (estaReclamado(item) ? 1 : 2) : 0
       const position = `${columnLabels[col]}${row + 1}`
 
       const tooltipInfo = item
@@ -418,7 +430,7 @@ const hallwayOption = computed(() => {
               <strong style="font-size:1.1em;">${item.alumno}</strong><br>
               Matrícula: ${item.matricula}<br>
               Posición: ${position}<br>
-              Asignación: Asignado<br>
+              Asignación: ${estaReclamado(item) ? 'Asignado' : 'Sin reclamar'}<br>
               ${item.notas ? '<em style="font-size:0.9em;">' + item.notas + '</em>' : ''}
             </div>
           </div>
@@ -436,7 +448,7 @@ const hallwayOption = computed(() => {
     for (let row = 0; row < 5; row++) {
       if (lockerNum > TOTAL_CASILLEROS) break
       const item = occupiedMap.get(lockerNum)
-      const status = item ? 1 : 0
+      const status = item ? (estaReclamado(item) ? 1 : 2) : 0
       const position = `${columnLabels[col]}${row + 5}`
 
       const tooltipInfo = item
@@ -447,7 +459,7 @@ const hallwayOption = computed(() => {
               <strong style="font-size:1.1em;">${item.alumno}</strong><br>
               Matrícula: ${item.matricula}<br>
               Posición: ${position}<br>
-              Asignación: Asignado<br>
+              Asignación: ${estaReclamado(item) ? 'Asignado' : 'Sin reclamar'}<br>
               ${item.notas ? '<em style="font-size:0.9em;">' + item.notas + '</em>' : ''}
             </div>
           </div>
@@ -490,7 +502,12 @@ const hallwayOption = computed(() => {
       symbol: 'roundRect',
       symbolSize: symbolSize,
       itemStyle: {
-        color: p => (p.data.value[2] === 1 ? '#0d6efd' : '#28a745'),
+        color: p => {
+          const s = p.data.value[2]
+          if (s === 0) return '#28a745' // Sin asignar (verde)
+          if (s === 1) return '#0d6efd' // Asignado / Reclamado (azul)
+          return '#dc3545'              // Sin reclamar (rojo)
+        },
         borderColor: '#fff',
         borderWidth: 3,
         borderRadius: 15,
@@ -757,5 +774,6 @@ use([
 }
 .dot.available { background-color: #28a745; }
 .dot.assigned { background-color: #0d6efd; }
+.dot.unclaimed { background-color: #dc3545; }
 </style>
 
