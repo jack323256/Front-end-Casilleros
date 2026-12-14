@@ -20,6 +20,11 @@
             <span class="d-inline d-sm-none">Horario Completo</span>
           </button>
 
+          <label class="btn btn-success px-4 py-2 shadow-sm mb-0" style="cursor: pointer;" title="Importar horarios desde archivo CSV">
+            <i class="bi bi-file-earmark-arrow-up-fill me-2"></i>Importar CSV
+            <input type="file" accept=".csv" class="d-none" @change="importarHorariosCSV" />
+          </label>
+
           <router-link :to="{ path: '/reporte-horarios', query: { dia: diaSeleccionado } }" class="btn btn-secondary px-4 py-2 shadow-sm text-decoration-none">
             <i class="bi bi-file-earmark-pdf-fill me-2"></i> Generar Reporte
           </router-link>
@@ -416,19 +421,19 @@ const form = ref({
   horaFin: ''
 })
 
-const imagenesDocentes = import.meta.glob('/public/maestros_manto/*.{png,jpg,jpeg}');
+const imagenesDocentes = import.meta.glob('/public/maestros_manto/*.{png,jpg,jpeg}')
 
 const listaMaestrosDirectorio = computed(() => {
-  const nombres = [];
+  const nombres = []
   for (const path in imagenesDocentes) {
-    let pathDecodificado = decodeURIComponent(path);
-    let nombreArchivo = pathDecodificado.split('/').pop().replace(/\.[^/.]+$/, "");
-    let nombreLimpio = nombreArchivo.replace(/_/g, ' ');
-    nombreLimpio = nombreLimpio.normalize('NFC');
-    nombres.push(nombreLimpio);
+    let pathDecodificado = decodeURIComponent(path)
+    let nombreArchivo = pathDecodificado.split('/').pop().replace(/\.[^/.]+$/, '')
+    let nombreLimpio = nombreArchivo.replace(/_/g, ' ')
+    nombreLimpio = nombreLimpio.normalize('NFC')
+    nombres.push(nombreLimpio)
   }
-  return nombres.sort(); 
-});
+  return nombres.sort()
+})
 
 function detectarCarrera(grupo) {
   if (!grupo) return 'MI'
@@ -455,18 +460,48 @@ function logoCarrera(grupo) {
 }
 
 async function loadHorarios(intentos = 3) {
-  if (intentos === 3) { cargando.value = true; errorConexion.value = false; }
+  if (intentos === 3) { cargando.value = true; errorConexion.value = false }
   try {
     const res = await axios.get(API_URL)
     horarios.value = res.data
-    cargando.value = false;
-    errorConexion.value = false;
+    cargando.value = false
+    errorConexion.value = false
   } catch (err) {
     if (intentos > 1) {
       setTimeout(() => loadHorarios(intentos - 1), 3000)
     } else {
-      cargando.value = false; errorConexion.value = true;
+      cargando.value = false
+      errorConexion.value = true
     }
+  }
+}
+
+// --- IMPORTACIÓN MASIVA DESDE CSV ---
+async function importarHorariosCSV(e) {
+  const file = e.target.files[0]
+  if (!file) return
+
+  const pass = prompt('Ingresa la contraseña de administrador para reemplazar todos los horarios con este CSV:')
+  if (pass !== '307112815') {
+    alert('Contraseña incorrecta. Operación cancelada.')
+    e.target.value = ''
+    return
+  }
+
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('reemplazar', 'true')
+
+  cargando.value = true
+  try {
+    const res = await axios.post(`${API_URL}/importar-csv`, formData)
+    alert(res.data.message || 'Horarios importados correctamente.')
+    await loadHorarios()
+  } catch (err) {
+    alert(err.response?.data?.error || 'Error al importar el archivo CSV.')
+  } finally {
+    cargando.value = false
+    e.target.value = ''
   }
 }
 
@@ -486,83 +521,83 @@ onUnmounted(() => clearInterval(timer))
 
 // --- UNIFICACIÓN DE ESPACIOS ---
 const todosLosEspacios = computed(() => {
-  const espaciosUnicos = new Set(horarios.value.map(c => c.laboratorio));
-  laboratorios.value.forEach(l => espaciosUnicos.add(l.nombre));
-  const aulasFijas = ['AU 106 Docencia III', 'AU 107 Docencia III', 'AU 108 Docencia III', 'AU 109 Docencia III', 'AU 110 Docencia III', 'AU 111 Docencia III', 'AU 406 Docencia IV', 'AU 407 Docencia IV', 'AU 408 Docencia IV', 'AU Virtual', 'Cancha Techada', 'Biblioteca'];
-  aulasFijas.forEach(a => espaciosUnicos.add(a));
-  return Array.from(espaciosUnicos).sort();
-});
+  const espaciosUnicos = new Set(horarios.value.map(c => c.laboratorio))
+  laboratorios.value.forEach(l => espaciosUnicos.add(l.nombre))
+  const aulasFijas = ['AU 106 Docencia III', 'AU 107 Docencia III', 'AU 108 Docencia III', 'AU 109 Docencia III', 'AU 110 Docencia III', 'AU 111 Docencia III', 'AU 406 Docencia IV', 'AU 407 Docencia IV', 'AU 408 Docencia IV', 'AU Virtual', 'Cancha Techada', 'Biblioteca', 'Cubículo Tutor']
+  aulasFijas.forEach(a => espaciosUnicos.add(a))
+  return Array.from(espaciosUnicos).sort()
+})
 
-const gruposExistentes = computed(() => Array.from(new Set(horarios.value.map(c => c.grupo))).sort());
-const materiasExistentes = computed(() => Array.from(new Set(horarios.value.map(c => c.materia))).sort());
+const gruposExistentes = computed(() => Array.from(new Set(horarios.value.map(c => c.grupo))).sort())
+const materiasExistentes = computed(() => Array.from(new Set(horarios.value.map(c => c.materia))).sort())
 
 const clasesDelGrupo = computed(() => {
   if (!grupoSeleccionado.value) return []
   return horarios.value.filter(c => c.grupo === grupoSeleccionado.value)
     .sort((a, b) => {
-      if (diasOrden[a.dia] !== diasOrden[b.dia]) return diasOrden[a.dia] - diasOrden[b.dia];
-      return a.horaInicio.localeCompare(b.horaInicio);
-    });
-});
+      if (diasOrden[a.dia] !== diasOrden[b.dia]) return diasOrden[a.dia] - diasOrden[b.dia]
+      return a.horaInicio.localeCompare(b.horaInicio)
+    })
+})
 
 // --- DETECTOR DE HUECOS LIBRES ---
 function numAMinutos(timeStr) {
-  if (!timeStr) return 0;
-  const [h, m] = timeStr.split(':').map(Number);
-  return h * 60 + m;
+  if (!timeStr) return 0
+  const [h, m] = timeStr.split(':').map(Number)
+  return h * 60 + m
 }
 
 function minutosAStr(minutos) {
-  const h = String(Math.floor(minutos / 60)).padStart(2, '0');
-  const m = String(minutos % 60).padStart(2, '0');
-  return `${h}:${m}`;
+  const h = String(Math.floor(minutos / 60)).padStart(2, '0')
+  const m = String(minutos % 60).padStart(2, '0')
+  return `${h}:${m}`
 }
 
 const horasLibresPorDia = computed(() => {
-  if (!grupoSeleccionado.value) return {};
-  const inicioJornada = 7 * 60, finJornada = 18 * 60;
-  const reporte = {};
+  if (!grupoSeleccionado.value) return {}
+  const inicioJornada = 7 * 60, finJornada = 18 * 60
+  const reporte = {}
 
-  dias.slice(0, 5).forEach(dia => { 
+  dias.slice(0, 5).forEach(dia => {
     const clasesDia = clasesDelGrupo.value.filter(c => c.dia === dia)
-                      .sort((a, b) => numAMinutos(a.horaInicio) - numAMinutos(b.horaInicio));
-    let tiempoActual = inicioJornada;
-    const huecos = [];
+      .sort((a, b) => numAMinutos(a.horaInicio) - numAMinutos(b.horaInicio))
+    let tiempoActual = inicioJornada
+    const huecos = []
 
     clasesDia.forEach(clase => {
-      const inicioClase = numAMinutos(clase.horaInicio);
-      const finClase = numAMinutos(clase.horaFin);
-      if (inicioClase - tiempoActual >= 30) huecos.push({ inicio: minutosAStr(tiempoActual), fin: minutosAStr(inicioClase) });
-      tiempoActual = Math.max(tiempoActual, finClase);
-    });
+      const inicioClase = numAMinutos(clase.horaInicio)
+      const finClase = numAMinutos(clase.horaFin)
+      if (inicioClase - tiempoActual >= 30) huecos.push({ inicio: minutosAStr(tiempoActual), fin: minutosAStr(inicioClase) })
+      tiempoActual = Math.max(tiempoActual, finClase)
+    })
 
-    if (finJornada - tiempoActual >= 30) huecos.push({ inicio: minutosAStr(tiempoActual), fin: minutosAStr(finJornada) });
-    reporte[dia] = huecos;
-  });
-  return reporte;
-});
+    if (finJornada - tiempoActual >= 30) huecos.push({ inicio: minutosAStr(tiempoActual), fin: minutosAStr(finJornada) })
+    reporte[dia] = huecos
+  })
+  return reporte
+})
 
 function claseActual(labNombre) {
-  const hoy = diaActual.value.charAt(0).toUpperCase() + diaActual.value.slice(1);
-  const horaStr = new Date().toTimeString().slice(0, 5);
-  return horarios.value.find(c => c.dia === hoy && c.laboratorio === labNombre && horaStr >= c.horaInicio && horaStr < c.horaFin) || null;
+  const hoy = diaActual.value.charAt(0).toUpperCase() + diaActual.value.slice(1)
+  const horaStr = new Date().toTimeString().slice(0, 5)
+  return horarios.value.find(c => c.dia === hoy && c.laboratorio === labNombre && horaStr >= c.horaInicio && horaStr < c.horaFin) || null
 }
 
 // --- BUSCADOR INTELIGENTE ---
 const laboratoriosFiltrados = computed(() => {
-  if (!busquedaPrincipal.value) return laboratorios.value;
-  const termino = busquedaPrincipal.value.toLowerCase();
+  if (!busquedaPrincipal.value) return laboratorios.value
+  const termino = busquedaPrincipal.value.toLowerCase()
   return laboratorios.value.filter(lab => {
-    if (lab.nombre.toLowerCase().includes(termino)) return true;
-    const actual = claseActual(lab.nombre);
+    if (lab.nombre.toLowerCase().includes(termino)) return true
+    const actual = claseActual(lab.nombre)
     if (actual) {
-      if (actual.docente.toLowerCase().includes(termino)) return true;
-      if (actual.materia.toLowerCase().includes(termino)) return true;
-      if (actual.grupo.toLowerCase().includes(termino)) return true;
+      if (actual.docente.toLowerCase().includes(termino)) return true
+      if (actual.materia.toLowerCase().includes(termino)) return true
+      if (actual.grupo.toLowerCase().includes(termino)) return true
     }
-    return false;
-  });
-});
+    return false
+  })
+})
 
 function progresoClase(labNombre) {
   const clase = claseActual(labNombre)
@@ -577,119 +612,113 @@ function progresoClase(labNombre) {
 }
 
 function proximasClases(labNombre) {
-  const hoy = diaActual.value.charAt(0).toUpperCase() + diaActual.value.slice(1);
-  const horaActualStr = new Date().toTimeString().slice(0, 5);
+  const hoy = diaActual.value.charAt(0).toUpperCase() + diaActual.value.slice(1)
+  const horaActualStr = new Date().toTimeString().slice(0, 5)
   return horarios.value.filter(c => c.dia === hoy && c.laboratorio === labNombre && c.horaInicio > horaActualStr)
-    .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio)).slice(0, 10);
+    .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio)).slice(0, 10)
 }
 
 function fotoDocente(nombreDocente) {
-  if (!nombreDocente) return null;
-  const n = nombreDocente.trim().normalize('NFC');
-  const ext = n.includes('Gallegos Amador Benito') ? '.jpg' : '.png';
-  return `/maestros_manto/${encodeURIComponent(n.replace(/\s+/g, '_'))}${ext}`;
+  if (!nombreDocente) return null
+  const n = nombreDocente.trim().normalize('NFC')
+  const ext = n.includes('Gallegos Amador Benito') ? '.jpg' : '.png'
+  return `/maestros_manto/${encodeURIComponent(n.replace(/\s+/g, '_'))}${ext}`
 }
 
 const clasesDelDia = computed(() => horarios.value.filter(c => c.dia === diaSeleccionado.value).sort((a, b) => a.horaInicio.localeCompare(b.horaInicio)))
 const clasesDelDiaFiltro = computed(() => (labNombre) => clasesDelDia.value.filter(c => c.laboratorio === labNombre))
 
-function hayChoque(inicio1, fin1, inicio2, fin2) { return inicio1 < fin2 && fin1 > inicio2; }
+function hayChoque(inicio1, fin1, inicio2, fin2) { return inicio1 < fin2 && fin1 > inicio2 }
 
 function sugerirHorario(dia, laboratorio, docente, minutosDuracion) {
-  const inicioJornada = 7 * 60, finJornada = 18 * 60; 
-  const ocupados = horarios.value.filter(c => c.dia === dia && (c.laboratorio === laboratorio || c.docente === docente));
+  const inicioJornada = 7 * 60, finJornada = 18 * 60
+  const ocupados = horarios.value.filter(c => c.dia === dia && (c.laboratorio === laboratorio || c.docente === docente))
   for (let t = inicioJornada; t <= finJornada - minutosDuracion; t += 30) {
-    const posibleFin = t + minutosDuracion;
+    const posibleFin = t + minutosDuracion
     if (!ocupados.some(c => hayChoque(t, posibleFin, numAMinutos(c.horaInicio), numAMinutos(c.horaFin)))) {
-      return `${minutosAStr(t)} a ${minutosAStr(posibleFin)}`;
+      return `${minutosAStr(t)} a ${minutosAStr(posibleFin)}`
     }
   }
-  return "No hay bloques disponibles este día.";
+  return 'No hay bloques disponibles este día.'
 }
 
-  
 async function saveClase() {
-  const inicioNuevo = numAMinutos(form.value.horaInicio);
-  const finNuevo = numAMinutos(form.value.horaFin);
-  if (inicioNuevo >= finNuevo) return alert("La hora de inicio debe ser menor a la hora de fin.");
+  const inicioNuevo = numAMinutos(form.value.horaInicio)
+  const finNuevo = numAMinutos(form.value.horaFin)
+  if (inicioNuevo >= finNuevo) return alert('La hora de inicio debe ser menor a la hora de fin.')
 
-  const clasesEvaluar = horarios.value.filter(c => c.dia === form.value.dia && c.id !== editId.value);
-  
-  // 1. Exentamos 'Cubículo Tutor' (además de AU Virtual) del traslape de espacio
-  const choqueLugar = clasesEvaluar.find(c => 
-    c.laboratorio !== 'AU Virtual' && 
-    c.laboratorio !== 'Cubículo Tutor' && 
-    c.laboratorio === form.value.laboratorio && 
+  const clasesEvaluar = horarios.value.filter(c => c.dia === form.value.dia && c.id !== editId.value)
+
+  const choqueLugar = clasesEvaluar.find(c =>
+    c.laboratorio !== 'AU Virtual' &&
+    c.laboratorio !== 'Cubículo Tutor' &&
+    c.laboratorio === form.value.laboratorio &&
     hayChoque(inicioNuevo, finNuevo, numAMinutos(c.horaInicio), numAMinutos(c.horaFin))
-  );
-  
+  )
+
   if (choqueLugar) {
-    return alert(`🚨 ERROR DE ESPACIO:\nEl ${form.value.laboratorio} ya está ocupado por el grupo ${choqueLugar.grupo} (${choqueLugar.materia}) de ${choqueLugar.horaInicio} a ${choqueLugar.horaFin}.\n💡 Sugerencia: ${sugerirHorario(form.value.dia, form.value.laboratorio, form.value.docente, finNuevo - inicioNuevo)}`);
+    return alert(`🚨 ERROR DE ESPACIO:\nEl ${form.value.laboratorio} ya está ocupado por el grupo ${choqueLugar.grupo} (${choqueLugar.materia}) de ${choqueLugar.horaInicio} a ${choqueLugar.horaFin}.\n💡 Sugerencia: ${sugerirHorario(form.value.dia, form.value.laboratorio, form.value.docente, finNuevo - inicioNuevo)}`)
   }
 
-  // 2. Exentamos 'Cubículo Tutor' del traslape de docente si es concurrente en ese mismo espacio
-  const choqueDocente = clasesEvaluar.find(c => 
-    c.docente === form.value.docente && 
-    hayChoque(inicioNuevo, finNuevo, numAMinutos(c.horaInicio), numAMinutos(c.horaFin)) && 
+  const choqueDocente = clasesEvaluar.find(c =>
+    c.docente === form.value.docente &&
+    hayChoque(inicioNuevo, finNuevo, numAMinutos(c.horaInicio), numAMinutos(c.horaFin)) &&
     !(c.laboratorio === 'AU Virtual' && form.value.laboratorio === 'AU Virtual') &&
     !(c.laboratorio === 'Cubículo Tutor' && form.value.laboratorio === 'Cubículo Tutor')
-  );
-  
+  )
+
   if (choqueDocente) {
-    return alert(`🚨 ERROR DE DOCENTE:\nEl maestro ${form.value.docente} ya imparte clases en ${choqueDocente.laboratorio} de ${choqueDocente.horaInicio} a ${choqueDocente.horaFin} en este mismo día.\n💡 Sugerencia: ${sugerirHorario(form.value.dia, form.value.laboratorio, form.value.docente, finNuevo - inicioNuevo)}`);
+    return alert(`🚨 ERROR DE DOCENTE:\nEl maestro ${form.value.docente} ya imparte clases en ${choqueDocente.laboratorio} de ${choqueDocente.horaInicio} a ${choqueDocente.horaFin} en este mismo día.\n💡 Sugerencia: ${sugerirHorario(form.value.dia, form.value.laboratorio, form.value.docente, finNuevo - inicioNuevo)}`)
   }
 
   try {
-    editMode.value ? await axios.put(`${API_URL}/${editId.value}`, form.value) : await axios.post(API_URL, form.value);
-    await loadHorarios();
-    cerrarFormulario();
-  } catch (err) { alert('Error al guardar.'); }
+    editMode.value ? await axios.put(`${API_URL}/${editId.value}`, form.value) : await axios.post(API_URL, form.value)
+    await loadHorarios()
+    cerrarFormulario()
+  } catch (err) { alert('Error al guardar.') }
 }
 
-  
-
-function editClase(clase) { form.value = { ...clase }; editMode.value = true; editId.value = clase.id; showForm.value = true; }
+function editClase(clase) { form.value = { ...clase }; editMode.value = true; editId.value = clase.id; showForm.value = true }
 
 async function deleteClase(id) {
   if (confirm('¿Eliminar esta clase?')) {
-    try { await axios.delete(`${API_URL}/${id}`); await loadHorarios(); } catch (err) { alert('Error al eliminar'); }
+    try { await axios.delete(`${API_URL}/${id}`); await loadHorarios() } catch (err) { alert('Error al eliminar') }
   }
 }
 
 async function vaciarGrupo() {
-  if (!grupoSeleccionado.value) return;
+  if (!grupoSeleccionado.value) return
   if (confirm(`¿Estás seguro de eliminar TODAS las clases del grupo ${grupoSeleccionado.value}?`)) {
-    cargando.value = true;
+    cargando.value = true
     try {
-      await Promise.all(clasesDelGrupo.value.map(c => axios.delete(`${API_URL}/${c.id}`)));
-      await loadHorarios();
-      alert('Horario del grupo eliminado.');
-    } catch (err) { alert('Error al vaciar grupo.'); } finally { cargando.value = false; }
+      await Promise.all(clasesDelGrupo.value.map(c => axios.delete(`${API_URL}/${c.id}`)))
+      await loadHorarios()
+      alert('Horario del grupo eliminado.')
+    } catch (err) { alert('Error al vaciar grupo.') } finally { cargando.value = false }
   }
 }
 
 function cancelEdit() {
-  editMode.value = false; editId.value = null;
-  form.value = { dia: diaSeleccionado.value, laboratorio: laboratorios.value[0]?.nombre || '', materia: '', grupo: '', docente: '', horaInicio: '', horaFin: '' };
+  editMode.value = false; editId.value = null
+  form.value = { dia: diaSeleccionado.value, laboratorio: laboratorios.value[0]?.nombre || '', materia: '', grupo: '', docente: '', horaInicio: '', horaFin: '' }
 }
 
 function abrirFormularioNuevo(nombreLaboratorio = null) {
-  cancelEdit();
-  if (nombreLaboratorio) form.value.laboratorio = nombreLaboratorio;
-  if (tabActiva.value === 'grupo' && grupoSeleccionado.value) form.value.grupo = grupoSeleccionado.value;
-  showForm.value = true;
+  cancelEdit()
+  if (nombreLaboratorio) form.value.laboratorio = nombreLaboratorio
+  if (tabActiva.value === 'grupo' && grupoSeleccionado.value) form.value.grupo = grupoSeleccionado.value
+  showForm.value = true
 }
 
-function cerrarFormulario() { showForm.value = false; cancelEdit(); }
+function cerrarFormulario() { showForm.value = false; cancelEdit() }
 
-// --- FUNCIÓN PARA LA ZONA DE IMPRESIÓN ---
 const clasesPorHora = (labNombre, horaInicioFija) => {
-  return clasesDelDia.value.filter(c => 
-    c.laboratorio === labNombre && 
-    c.horaInicio <= horaInicioFija && 
+  return clasesDelDia.value.filter(c =>
+    c.laboratorio === labNombre &&
+    c.horaInicio <= horaInicioFija &&
     c.horaFin > horaInicioFija
-  );
-};
+  )
+}
 </script>
 
 <style scoped>
@@ -708,7 +737,4 @@ const clasesPorHora = (labNombre, horaInicioFija) => {
   .table-bordered th, .table-bordered td { border: 2px solid black !important; font-size: 10px; padding: 8px; }
 }
 </style>
-
-
-
 
