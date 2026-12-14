@@ -89,8 +89,8 @@
                 <h4 class="mb-0">Mapa del Pasillo de Casilleros</h4>
                 <div class="legend d-flex flex-wrap gap-3 justify-content-center">
                   <span class="legend-item small"><i class="dot available"></i> Disponible</span>
-                  <span class="legend-item small"><i class="dot paid"></i> Al día</span>
-                  <span class="legend-item small"><i class="dot debt"></i> Adeudo</span>
+                  <span class="legend-item small"><i class="dot paid"></i> Asignado</span>
+                  <span class="legend-item small"><i class="dot debt"></i> Sin Asiganar</span>
                 </div>
               </div>
               <div class="card-body p-2 p-md-4">
