@@ -4,23 +4,24 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm fixed-top">
       <div class="container-fluid">
         <!-- Título / Logo -->
-<router-link to="/" class="navbar-brand fw-bold d-flex align-items-center">
-<img 
-    src="/logos/Somos_Mantenimiento.png" 
-    alt="Logo Mantenimiento" 
-    class="me-2 rounded bg-light shadow-sm p-1" 
-    style="height: 2em; width: auto; vertical-align: middle;"
-/>
-  Mantenimeinto
-</router-link>
+        <router-link to="/" class="navbar-brand fw-bold d-flex align-items-center">
+          <img
+            src="/logos/Somos_Mantenimiento.png"
+            alt="Logo Mantenimiento"
+            class="me-2 rounded bg-light shadow-sm p-1"
+            style="height: 2em; width: auto; vertical-align: middle;"
+          />
+          Mantenimiento
+        </router-link>
+
         <!-- Botón hamburguesa -->
-        <button 
-          class="navbar-toggler" 
-          type="button" 
-          data-bs-toggle="collapse" 
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
           data-bs-target="#navbarNav"
-          aria-controls="navbarNav" 
-          aria-expanded="false" 
+          aria-controls="navbarNav"
+          aria-expanded="false"
           aria-label="Toggle navigation"
         >
           <span class="navbar-toggler-icon"></span>
@@ -30,9 +31,9 @@
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav ms-auto">
             <li class="nav-item">
-              <router-link 
-                to="/" 
-                class="nav-link px-3" 
+              <router-link
+                to="/"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
@@ -40,9 +41,9 @@
               </router-link>
             </li>
             <li class="nav-item">
-              <router-link 
-                to="/dashboard" 
-                class="nav-link px-3" 
+              <router-link
+                to="/dashboard"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
@@ -60,9 +61,9 @@
               </router-link>
             </li>
             <li class="nav-item">
-              <router-link 
-                to="/bitacora" 
-                class="nav-link px-3" 
+              <router-link
+                to="/bitacora"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
@@ -70,58 +71,58 @@
               </router-link>
             </li>
             <li class="nav-item">
-              <router-link 
-                to="/horarios" 
-                class="nav-link px-3" 
+              <router-link
+                to="/horarios"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
                 <i class="bi bi-calendar3 me-1"></i> Horarios Labs
               </router-link>
             </li>
-
             <li class="nav-item">
-              <router-link 
-                to="/aulas" 
-                class="nav-link px-3" 
+              <router-link
+                to="/aulas"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
                 <i class="bi bi-calendar2 me-2"></i> Horarios Aulas
               </router-link>
             </li>
-
             <li class="nav-item">
-              <router-link 
-                to="/evidencias-mantenimiento" 
-                class="nav-link px-3" 
+              <router-link
+                to="/evidencias-mantenimiento"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
                 <i class="bi bi-calendar2 me-2"></i> Evidencias Mantenimiento
               </router-link>
             </li>
-
             <li class="nav-item">
-              <router-link 
-                to="/inventario" 
-                class="nav-link px-3" 
+              <router-link
+                to="/inventario"
+                class="nav-link px-3"
                 active-class="active"
                 @click="closeNavbar"
               >
                 <i class="bi bi-box-seam me-1"></i> Inventario
               </router-link>
             </li>
-
             <li class="nav-item">
-              <router-link to="/prestamos" class="nav-link px-3" active-class="active" @click="closeNavbar">
+              <router-link
+                to="/prestamos"
+                class="nav-link px-3"
+                active-class="active"
+                @click="closeNavbar"
+              >
                 <i class="bi bi-box-arrow-up me-1"></i> Préstamos
               </router-link>
             </li>
-
             <li class="nav-item">
-              <button 
-                class="nav-link btn btn-link px-3" 
+              <button
+                class="nav-link btn btn-link px-3"
                 @click="toggleDarkMode"
                 title="Cambiar tema"
               >
@@ -129,13 +130,12 @@
                 <span class="d-none d-md-inline ms-2">{{ isDark ? 'Claro' : 'Oscuro' }}</span>
               </button>
             </li>
-
           </ul>
         </div>
       </div>
     </nav>
 
-    <!-- Contenido principal (más ancho y responsivo) -->
+    <!-- Contenido principal -->
     <div class="container-fluid px-3 px-md-4 px-lg-5 mt-5 pt-5">
       <!-- Vista Lista (solo cuando estamos en /) -->
       <div v-if="$route.path === '/'">
@@ -143,23 +143,22 @@
 
         <div class="card shadow mb-4">
           <div class="card-body">
-            <!-- Búsqueda + Botón Nuevo (mejor en móvil) -->
-<!-- Botón Nuevo Casillero (más equilibrado) -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
-  <input 
-    v-model="search" 
-    type="text" 
-    class="form-control" 
-    placeholder="Buscar por alumno, matrícula o casillero..." 
-  />
-  <button class="btn btn-success px-4 py-2 w-md-auto shadow-sm" @click="openModal()">
-    <i class="bi bi-plus-circle me-2"></i>
-    <span class="d-none d-sm-inline"></span>
-    <span class="d-inline d-sm-none">Nuevo</span>
-  </button>
-</div>
+            <!-- Búsqueda + Botón Nuevo -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
+              <input
+                v-model="search"
+                type="text"
+                class="form-control"
+                placeholder="Buscar por alumno, matrícula o casillero..."
+              />
+              <button class="btn btn-success px-4 py-2 w-md-auto shadow-sm" @click="openModal()">
+                <i class="bi bi-plus-circle me-2"></i>
+                <span class="d-none d-sm-inline"></span>
+                <span class="d-inline d-sm-none">Nuevo</span>
+              </button>
+            </div>
 
-            <!-- Tabla responsiva con columnas ocultas en móvil -->
+            <!-- Tabla responsiva -->
             <div class="table-responsive">
               <table class="table table-hover align-middle table-sm">
                 <thead class="table-primary">
@@ -172,7 +171,7 @@
                     <th class="d-none d-lg-table-cell">Casillero</th>
                     <th class="d-none d-xl-table-cell">Periodo</th>
                     <th class="d-none d-xl-table-cell">Fecha Préstamo</th>
-                    <th class="d-none d-lg-table-cell">Estado</th>
+                    <th class="d-none d-lg-table-cell">Asignación</th>
                     <th class="d-none d-md-table-cell">En Uso</th>
                     <th class="d-none d-lg-table-cell">Foto</th>
                     <th class="d-none d-md-table-cell">Celular</th>
@@ -196,8 +195,8 @@
                     <td class="d-none d-xl-table-cell">{{ item.periodo }}</td>
                     <td class="d-none d-xl-table-cell">{{ item.fecha_prestamo || '—' }}</td>
                     <td class="d-none d-lg-table-cell">
-                      <span class="badge fs-6" :class="getEstadoPagoClass(item)">
-                        {{ getEstadoPagoText(item) }}
+                      <span class="badge fs-6" :class="getAsignacionClass(item)">
+                        {{ getAsignacionText(item) }}
                       </span>
                     </td>
                     <td class="d-none d-md-table-cell">
@@ -207,24 +206,29 @@
                     </td>
                     <td class="d-none d-lg-table-cell text-center">
                       <div v-if="item.foto_credencial">
-                      <img 
-                        :src="obtenerUrlImagen(item.foto_credencial)" 
-                        class="img-thumbnail cursor-pointer" 
-                        style="width: 60px; height: 60px; object-fit: cover;" 
-                        @click="openImageModal(obtenerUrlImagen(item.foto_credencial))"
-                        alt="Credencial"
-                        title="Clic para ampliar"
-                      />
+                        <img
+                          :src="obtenerUrlImagen(item.foto_credencial)"
+                          class="img-thumbnail cursor-pointer"
+                          style="width: 60px; height: 60px; object-fit: cover;"
+                          @click="openImageModal(obtenerUrlImagen(item.foto_credencial))"
+                          alt="Credencial"
+                          title="Clic para ampliar"
+                        />
                       </div>
                       <div v-else class="text-muted">
-                        <i class="bi bi-person-circle fs-3"></i><br>
+                        <i class="bi bi-person-circle fs-3"></i><br />
                         <small>Sin foto</small>
                       </div>
                     </td>
                     <td class="d-none d-md-table-cell text-center">
                       <div v-if="item.celular">
                         <div class="d-flex flex-column gap-1">
-                          <a :href="'https://wa.me/52' + item.celular" target="_blank" class="btn btn-success btn-sm" title="Enviar mensaje por WhatsApp">
+                          <a
+                            :href="'https://wa.me/52' + item.celular"
+                            target="_blank"
+                            class="btn btn-success btn-sm"
+                            title="Enviar mensaje por WhatsApp"
+                          >
                             <i class="bi bi-whatsapp"></i>
                           </a>
                           <a :href="'tel:' + item.celular" class="btn btn-primary btn-sm" title="Llamar">
@@ -293,39 +297,54 @@
                     <div class="col-6 col-md-3">
                       <label class="form-label fw-bold">Grupo</label>
                       <select v-model="form.grupo" class="form-select" required>
-                        <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+                        <option>A</option>
+                        <option>B</option>
+                        <option>C</option>
+                        <option>D</option>
+                        <option>E</option>
                       </select>
                     </div>
 
-                    <!-- SELECT PARA TUTORES -->
+                    <!-- SELECT PARA TUTORES CON OPCIÓN DE AGREGAR NUEVO -->
                     <div class="col-12 col-md-6">
                       <label class="form-label fw-bold">Tutor</label>
-                      <select v-model="form.tutor" class="form-select" required>
-                        <option value="">Seleccione un tutor</option>
-                        <option>Aparicio Maldonado Jenny</option>
-                        <option>Arroyo López Carlos</option>
-                        <option>Blas Sánchez Luis Ángel</option>
-                        <option>Carbajal Fosado Arely</option>
-                        <option>Carrillo Ramírez Juan de Dios</option>
-                        <option>Flores Valderrabano Fermín</option>
-                        <option>Galindo Mentle Margarita</option>
-                        <option>Gómez Paniagua Jorge Armando</option>
-                        <option>Licona González Marlon</option>
-                        <option>López Pacheco Karla Paola</option>
-                        <option>Martínez Martínez Aristides</option>
-                        <option>Melo Ortega Óscar</option>
-                        <option>Morato González Mariela</option>
-                        <option>Pérez Olivares Raúl Arturo</option>
-                        <option>Quiroz Rodríguez Adolfo</option>
-                        <option>Saavedra Arellano Dennis Abril</option>
-                        <option>Valdez Aparicio María Magdalena</option>
-                        <option>Vargas Ferrer Juan</option>
-                      </select>
+                      <div class="input-group">
+                        <select v-model="form.tutor" class="form-select" required>
+                          <option value="">Seleccione un tutor</option>
+                          <option v-for="t in tutores" :key="t" :value="t">{{ t }}</option>
+                        </select>
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary"
+                          @click="mostrarNuevoTutor = !mostrarNuevoTutor"
+                          title="Agregar nuevo tutor al listado"
+                        >
+                          <i class="bi bi-person-plus"></i>
+                        </button>
+                      </div>
+
+                      <div v-if="mostrarNuevoTutor" class="input-group input-group-sm mt-2">
+                        <input
+                          v-model="nuevoTutorNombre"
+                          type="text"
+                          class="form-control"
+                          placeholder="Apellidos y Nombre del nuevo tutor"
+                          @keyup.enter.prevent="agregarNuevoTutor"
+                        />
+                        <button type="button" class="btn btn-success" @click="agregarNuevoTutor">
+                          Agregar
+                        </button>
+                      </div>
                     </div>
 
                     <div class="col-12 col-md-6">
                       <label class="form-label">Celular</label>
-                      <input v-model="form.celular" class="form-control" :class="{ 'is-warning': celularExistente }" required />
+                      <input
+                        v-model="form.celular"
+                        class="form-control"
+                        :class="{ 'is-warning': celularExistente }"
+                        required
+                      />
                       <div v-if="celularExistente" class="text-warning mt-1">
                         <i class="bi bi-info-circle me-1"></i> Este celular ya está registrado
                       </div>
@@ -333,14 +352,25 @@
 
                     <div class="col-12 col-md-6">
                       <label class="form-label">Matrícula</label>
-                      <input v-model="form.matricula" class="form-control" :class="{ 'is-invalid': matriculaExistente }" required />
+                      <input
+                        v-model="form.matricula"
+                        class="form-control"
+                        :class="{ 'is-invalid': matriculaExistente }"
+                        required
+                      />
                       <div v-if="matriculaExistente" class="text-danger mt-1">
                         <i class="bi bi-exclamation-triangle me-1"></i> Matrícula ya registrada
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
                       <label class="form-label">Número de Casillero</label>
-                      <input v-model.number="form.numero_casillero" type="number" class="form-control" :class="{ 'is-invalid': casilleroOcupado }" required />
+                      <input
+                        v-model.number="form.numero_casillero"
+                        type="number"
+                        class="form-control"
+                        :class="{ 'is-invalid': casilleroOcupado }"
+                        required
+                      />
                       <div v-if="casilleroOcupado" class="text-danger mt-1">
                         <i class="bi bi-exclamation-triangle me-1"></i> Casillero ya ocupado
                       </div>
@@ -358,9 +388,9 @@
                     <div class="col-12 col-md-6">
                       <label class="form-label">Fecha Préstamo</label>
                       <input v-model="form.fecha_prestamo" type="date" class="form-control" required />
-                      <div v-if="form.fecha_prestamo && form.periodo" class="mt-2">
-                        <span class="badge fs-5" :class="getEstadoPagoClass(form)">
-                          {{ getEstadoPagoText(form) }}
+                      <div v-if="form.numero_casillero" class="mt-2">
+                        <span class="badge fs-5" :class="getAsignacionClass(form)">
+                          {{ getAsignacionText(form) }}
                         </span>
                       </div>
                     </div>
@@ -378,7 +408,12 @@
                   <div class="row mt-4">
                     <div class="col-12">
                       <label class="form-label fw-bold">Notas / Observaciones del Casillero</label>
-                      <textarea v-model="form.notas" class="form-control" rows="4" placeholder="Ej: Puerta floja, falta llave, rayones..."></textarea>
+                      <textarea
+                        v-model="form.notas"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Ej: Puerta floja, falta llave, rayones..."
+                      ></textarea>
                       <small class="text-muted">Información adicional sobre el estado físico del casillero</small>
                     </div>
                   </div>
@@ -387,18 +422,38 @@
                   <div class="row mt-4">
                     <div class="col-12 col-md-6">
                       <label class="form-label">Foto Credencial</label>
-                      <input type="file" @change="onFileChange($event, 'foto_credencial')" class="form-control" accept="image/*" />
+                      <input
+                        type="file"
+                        @change="onFileChange($event, 'foto_credencial')"
+                        class="form-control"
+                        accept="image/*"
+                      />
                       <div class="mt-2 text-center">
                         <img v-if="previewCredencial" :src="previewCredencial" class="img-thumbnail rounded" style="max-height: 200px;" />
-                        <img v-else-if="form.foto_credencial" :src="obtenerUrlImagen(form.foto_credencial)" class="img-thumbnail rounded" style="max-height: 200px;" />
+                        <img
+                          v-else-if="form.foto_credencial"
+                          :src="obtenerUrlImagen(form.foto_credencial)"
+                          class="img-thumbnail rounded"
+                          style="max-height: 200px;"
+                        />
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
                       <label class="form-label">Foto Casillero</label>
-                      <input type="file" @change="onFileChange($event, 'foto_casillero')" class="form-control" accept="image/*" />
+                      <input
+                        type="file"
+                        @change="onFileChange($event, 'foto_casillero')"
+                        class="form-control"
+                        accept="image/*"
+                      />
                       <div class="mt-2 text-center">
                         <img v-if="previewCasillero" :src="previewCasillero" class="img-thumbnail rounded" style="max-height: 200px;" />
-                        <img v-else-if="form.foto_casillero" :src="obtenerUrlImagen(form.foto_casillero)" class="img-thumbnail rounded" style="max-height: 200px;" />
+                        <img
+                          v-else-if="form.foto_casillero"
+                          :src="obtenerUrlImagen(form.foto_casillero)"
+                          class="img-thumbnail rounded"
+                          style="max-height: 200px;"
+                        />
                       </div>
                     </div>
                   </div>
@@ -423,7 +478,12 @@
                 <button type="button" class="btn-close btn-close-white" @click="closeImageModal"></button>
               </div>
               <div class="text-center">
-                <img :src="currentImage" class="img-fluid rounded shadow-lg" style="max-height: 80vh; max-width: 90vw;" alt="Credencial ampliada" />
+                <img
+                  :src="currentImage"
+                  class="img-fluid rounded shadow-lg"
+                  style="max-height: 80vh; max-width: 90vw;"
+                  alt="Credencial ampliada"
+                />
               </div>
             </div>
           </div>
@@ -444,8 +504,30 @@ import { toast } from 'vue3-toastify'
 
 const API_URL = 'https://back-end-casilleros.onrender.com/assignments'
 
+const TUTORES_BASE = [
+  'Aparicio Maldonado Jenny',
+  'Arroyo López Carlos',
+  'Blas Sánchez Luis Ángel',
+  'Carbajal Fosado Arely',
+  'Carrillo Ramírez Juan de Dios',
+  'Flores Valderrabano Fermín',
+  'Galindo Mentle Margarita',
+  'Gómez Paniagua Jorge Armando',
+  'Licona González Marlon',
+  'López Pacheco Karla Paola',
+  'Martínez Martínez Aristides',
+  'Melo Ortega Óscar',
+  'Morato González Mariela',
+  'Pérez Olivares Raúl Arturo',
+  'Quiroz Rodríguez Adolfo',
+  'Saavedra Arellano Dennis Abril',
+  'Valdez Aparicio María Magdalena',
+  'Vargas Ferrer Juan'
+]
+
 export default {
   data() {
+    const guardados = JSON.parse(localStorage.getItem('tutores_casilleros') || '[]')
     return {
       UPLOAD_URL: 'https://back-end-casilleros.onrender.com/uploads/',
       assignments: [],
@@ -455,6 +537,9 @@ export default {
       currentImage: '',
       currentPage: 1,
       itemsPerPage: 20,
+      tutores: [...new Set([...TUTORES_BASE, ...guardados])].sort(),
+      mostrarNuevoTutor: false,
+      nuevoTutorNombre: '',
       form: {
         id: null,
         alumno: '',
@@ -483,7 +568,8 @@ export default {
       return [
         { label: `Enero - Abril ${this.currentYear}`, value: `Enero - Abril ${this.currentYear}` },
         { label: `Mayo - Agosto ${this.currentYear}`, value: `Mayo - Agosto ${this.currentYear}` },
-        { label: `Septiembre - Diciembre ${this.currentYear}`, value: `Septiembre - Diciembre ${this.currentYear}` }
+        { label: `Septiembre - Diciembre ${this.currentYear}`, value: `Septiembre - Diciembre ${this.currentYear}` },
+        { label: `Enero - Abril ${this.currentYear + 1}`, value: `Enero - Abril ${this.currentYear + 1}` }
       ]
     },
     filteredAssignments() {
@@ -518,7 +604,6 @@ export default {
       return !this.matriculaExistente && !this.casilleroOcupado
     }
   },
-
   watch: {
     '$route.path'(newPath) {
       if (newPath === '/') {
@@ -528,21 +613,30 @@ export default {
   },
   mounted() {
     this.loadAssignments()
-    this.form.periodo = this.periodosDisponibles[2].value
+    this.form.periodo = this.periodosDisponibles[3].value
   },
-  
   methods: {
-
-    obtenerUrlImagen(rutaFoto) {
-      if (!rutaFoto) return '';
-      // Si la foto ya viene de Cloudinary (empieza con http)
-      if (rutaFoto.startsWith('http://') || rutaFoto.startsWith('https://')) {
-        return rutaFoto;
+    agregarNuevoTutor() {
+      const nombre = this.nuevoTutorNombre.trim()
+      if (!nombre) return
+      if (!this.tutores.includes(nombre)) {
+        this.tutores.push(nombre)
+        this.tutores.sort()
+        const extras = this.tutores.filter(t => !TUTORES_BASE.includes(t))
+        localStorage.setItem('tutores_casilleros', JSON.stringify(extras))
       }
-      // Si es una foto viejita guardada en Render
-      return this.UPLOAD_URL + rutaFoto;
+      this.form.tutor = nombre
+      this.nuevoTutorNombre = ''
+      this.mostrarNuevoTutor = false
+      toast.success(`Tutor "${nombre}" agregado al listado`)
     },
-
+    obtenerUrlImagen(rutaFoto) {
+      if (!rutaFoto) return ''
+      if (rutaFoto.startsWith('http://') || rutaFoto.startsWith('https://')) {
+        return rutaFoto
+      }
+      return this.UPLOAD_URL + rutaFoto
+    },
     closeNavbar() {
       const navbarCollapse = document.getElementById('navbarNav')
       if (navbarCollapse && navbarCollapse.classList.contains('show')) {
@@ -562,11 +656,10 @@ export default {
     },
     openModal(item = null) {
       if (item) {
-        this.form = { 
-          ...item, 
+        this.form = {
+          ...item,
           notas: item.notas || ''
         }
-        // USAR LA NUEVA FUNCIÓN AQUÍ
         this.previewCredencial = item.foto_credencial ? this.obtenerUrlImagen(item.foto_credencial) : null
         this.previewCasillero = item.foto_casillero ? this.obtenerUrlImagen(item.foto_casillero) : null
       } else {
@@ -579,7 +672,7 @@ export default {
           celular: '',
           matricula: '',
           numero_casillero: null,
-          periodo: this.periodosDisponibles[2].value,
+          periodo: this.periodosDisponibles[3].value,
           en_uso: '',
           fecha_prestamo: new Date().toISOString().split('T')[0],
           foto_credencial: null,
@@ -655,17 +748,11 @@ export default {
         toast.error('Error al eliminar')
       }
     },
-    getEstadoPagoText(item) {
-      if (!item.fecha_prestamo || !item.periodo) return 'Sin fecha'
-      const fecha = new Date(item.fecha_prestamo)
-      const month = fecha.getMonth() + 1
-      if (item.periodo.includes('Enero - Abril') && month >= 1 && month <= 4) return 'Al día'
-      if (item.periodo.includes('Mayo - Agosto') && month >= 5 && month <= 8) return 'Al día'
-      if (item.periodo.includes('Septiembre - Diciembre') && month >= 9 && month <= 12) return 'Al día'
-      return 'Adeudo'
+    getAsignacionText(item) {
+      return item && item.alumno && item.numero_casillero ? 'Asignado' : 'Sin asignar'
     },
-    getEstadoPagoClass(item) {
-      return this.getEstadoPagoText(item) === 'Adeudo' ? 'bg-danger' : 'bg-success'
+    getAsignacionClass(item) {
+      return this.getAsignacionText(item) === 'Asignado' ? 'bg-primary' : 'bg-secondary'
     },
     getCuatrimestreText(cuatrimestre) {
       if (cuatrimestre === 6 || cuatrimestre === 11) {
@@ -681,8 +768,6 @@ export default {
     }
   }
 }
-
-  
 </script>
 
 <style>
@@ -705,7 +790,6 @@ export default {
   box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
 }
 
-/* Mejoras responsivas en móvil */
 @media (max-width: 767px) {
   .btn-lg {
     font-size: 1rem;
@@ -716,3 +800,4 @@ export default {
   }
 }
 </style>
+
