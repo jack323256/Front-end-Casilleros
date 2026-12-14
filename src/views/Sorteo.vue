@@ -132,6 +132,22 @@
           </div>
         </div>
 
+        <!-- Excluir alumnos dados de baja -->
+      <div class="mt-3" v-if="participantes.length">
+        <label class="form-label fw-bold text-danger">
+          <i class="bi bi-person-x-fill me-1"></i>Excluir alumnos dados de baja (opcional)
+        </label>
+        <textarea
+          v-model="textoBajas"
+          class="form-control"
+          rows="2"
+          placeholder="Pega aquí las matrículas dadas de baja separadas por coma o salto de línea (ej: 250318, 260095)"
+        ></textarea>
+        <small class="text-muted">
+          Se excluirán <strong>{{ matriculasBaja.length }}</strong> matrícula(s) antes de realizar el sorteo.
+        </small>
+      </div>
+
         <!-- Resumen de carga CSV -->
         <div v-if="resumenCSV" class="row g-3 mt-3 text-center">
           <div class="col-4">
@@ -350,6 +366,18 @@ const excepcionesActivas = computed(() =>
   excepciones.value.filter(e => e.activa && e.cuatrimestres_restantes > 0)
 )
 
+const textoBajas = ref('')
+
+const matriculasBaja = computed(() => {
+  if (!textoBajas.value.trim()) return []
+  return [...new Set(
+    textoBajas.value
+      .split(/[\s,;]+/)
+      .map(m => m.trim())
+      .filter(Boolean)
+  )]
+})
+
 const todosAsignados = computed(() => {
   if (!resultadoSorteo.value) return []
   return [
@@ -454,6 +482,7 @@ async function simularSorteo() {
   try {
     const res = await axios.post(`${BASE_URL}/sorteo/simular`, {
       participantes: participantes.value,
+      matriculas_baja: matriculasBaja.value,
       total_casilleros: config.value.total_casilleros,
       periodo: config.value.periodo
     })
