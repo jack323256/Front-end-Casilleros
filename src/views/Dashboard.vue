@@ -36,7 +36,7 @@
             <div class="card text-white bg-danger shadow h-100">
               <div class="card-body py-4">
                 <h2 class="display-6 fw-bold mb-1">{{ adeudos }}</h2>
-                <p class="mb-0 fs-6">Adeudo</p>
+                <p class="mb-0 fs-6">Sin Asignar</p>
               </div>
             </div>
           </div>
