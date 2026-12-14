@@ -1,10 +1,11 @@
 <template>
   <div>
-
     <!-- Contenido principal con wrapper para escalado -->
     <div class="dashboard-wrapper">
       <div class="dashboard-content">
-        <h1 class="text-center mb-4 text-primary fw-bold fs-3 fs-md-2">Dashboard - Estado de Casilleros</h1>
+        <h1 class="text-center mb-4 text-primary fw-bold fs-3 fs-md-2">
+          Dashboard - Asignación de Casilleros
+        </h1>
 
         <!-- Tarjetas de resumen -->
         <div class="row mb-5 text-center g-3">
@@ -19,30 +20,30 @@
           <div class="col-6 col-md-3">
             <div class="card text-white bg-success shadow h-100">
               <div class="card-body py-4">
-                <h2 class="display-6 fw-bold mb-1">{{ ocupados }}</h2>
-                <p class="mb-0 fs-6">Ocupados</p>
+                <h2 class="display-6 fw-bold mb-1">{{ asignados }}</h2>
+                <p class="mb-0 fs-6">Asignados</p>
               </div>
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="card text-white bg-primary shadow h-100">
+            <div class="card text-white bg-info shadow h-100">
               <div class="card-body py-4">
-                <h2 class="display-6 fw-bold mb-1">{{ alDia }}</h2>
-                <p class="mb-0 fs-6">Al día</p>
+                <h2 class="display-6 fw-bold mb-1">{{ enUso }}</h2>
+                <p class="mb-0 fs-6">En Uso</p>
               </div>
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="card text-white bg-danger shadow h-100">
+            <div class="card text-white bg-secondary shadow h-100">
               <div class="card-body py-4">
-                <h2 class="display-6 fw-bold mb-1">{{ adeudos }}</h2>
-                <p class="mb-0 fs-6">Sin Asignar</p>
+                <h2 class="display-6 fw-bold mb-1">{{ sinAsignar }}</h2>
+                <p class="mb-0 fs-6">Sin asignar</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Gráficos superiores (más anchos y altos) -->
+        <!-- Gráficos superiores -->
         <div class="row mb-5 g-4">
           <div class="col-12 col-lg-6">
             <div class="card shadow h-100">
@@ -50,11 +51,11 @@
                 <h4 class="mb-0">Disponibilidad General</h4>
               </div>
               <div class="card-body p-2 p-md-4">
-                <v-chart 
-                  v-if="hasData" 
-                  class="chart w-100 h-100" 
-                  :option="doughnutOption" 
-                  autoresize 
+                <v-chart
+                  v-if="hasData"
+                  class="chart w-100 h-100"
+                  :option="doughnutOption"
+                  autoresize
                   :key="chartKey + '-doughnut'"
                 ></v-chart>
                 <div v-else class="text-center text-muted">Cargando...</div>
@@ -65,14 +66,14 @@
           <div class="col-12 col-lg-6">
             <div class="card shadow h-100">
               <div class="card-header bg-dark text-white">
-                <h4 class="mb-0">Estado de Pago y Uso</h4>
+                <h4 class="mb-0">Asignación y Uso</h4>
               </div>
               <div class="card-body p-2 p-md-4">
-                <v-chart 
-                  v-if="hasData" 
-                  class="chart w-100 h-100" 
-                  :option="barOption" 
-                  autoresize 
+                <v-chart
+                  v-if="hasData"
+                  class="chart w-100 h-100"
+                  :option="barOption"
+                  autoresize
                   :key="chartKey + '-bar'"
                 ></v-chart>
                 <div v-else class="text-center text-muted">Cargando...</div>
@@ -81,16 +82,15 @@
           </div>
         </div>
 
-        <!-- MAPA DEL PASILLO (más ancho) -->
+        <!-- MAPA DEL PASILLO -->
         <div class="row">
           <div class="col-12">
             <div class="card shadow">
               <div class="card-header bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
                 <h4 class="mb-0">Mapa del Pasillo de Casilleros</h4>
                 <div class="legend d-flex flex-wrap gap-3 justify-content-center">
-                  <span class="legend-item small"><i class="dot available"></i> Disponible</span>
-                  <span class="legend-item small"><i class="dot paid"></i> Asignado</span>
-                  <span class="legend-item small"><i class="dot debt"></i> Sin Asiganar</span>
+                  <span class="legend-item small"><i class="dot available"></i> Sin asignar</span>
+                  <span class="legend-item small"><i class="dot assigned"></i> Asignado</span>
                 </div>
               </div>
               <div class="card-body p-2 p-md-4">
@@ -150,10 +150,15 @@
                 <div class="col-6 col-md-3">
                   <label class="form-label fw-bold">Grupo</label>
                   <select v-model="form.grupo" class="form-select" required>
-                    <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                    <option>D</option>
+                    <option>E</option>
                   </select>
                 </div>
 
+                <!-- TUTOR CON OPCIÓN DE AGREGAR NUEVO -->
                 <div class="col-12 col-md-6">
                   <label class="form-label fw-bold">Tutor *</label>
                   <div class="input-group">
@@ -170,8 +175,7 @@
                       <i class="bi bi-person-plus"></i>
                     </button>
                   </div>
-                
-                  <!-- Campo rápido para agregar un tutor que no esté en la lista -->
+
                   <div v-if="mostrarNuevoTutor" class="input-group input-group-sm mt-2">
                     <input
                       v-model="nuevoTutorNombre"
@@ -239,7 +243,12 @@
                   <input type="file" @change="onFileChange($event, 'foto_credencial')" class="form-control" accept="image/*" />
                   <div class="mt-2 text-center">
                     <img v-if="previewCredencial" :src="previewCredencial" class="img-thumbnail rounded" style="max-height: 200px;" />
-                   <img v-else-if="form.foto_credencial && typeof form.foto_credencial === 'string'" :src="obtenerUrlImagen(form.foto_credencial)" class="img-thumbnail rounded" style="max-height: 200px;" />
+                    <img
+                      v-else-if="form.foto_credencial && typeof form.foto_credencial === 'string'"
+                      :src="obtenerUrlImagen(form.foto_credencial)"
+                      class="img-thumbnail rounded"
+                      style="max-height: 200px;"
+                    />
                   </div>
                 </div>
                 <div class="col-12 col-md-6">
@@ -247,7 +256,12 @@
                   <input type="file" @change="onFileChange($event, 'foto_casillero')" class="form-control" accept="image/*" />
                   <div class="mt-2 text-center">
                     <img v-if="previewCasillero" :src="previewCasillero" class="img-thumbnail rounded" style="max-height: 200px;" />
-                    <img v-else-if="form.foto_casillero && typeof form.foto_casillero === 'string'" :src="obtenerUrlImagen(form.foto_casillero)" class="img-thumbnail rounded" style="max-height: 200px;" />
+                    <img
+                      v-else-if="form.foto_casillero && typeof form.foto_casillero === 'string'"
+                      :src="obtenerUrlImagen(form.foto_casillero)"
+                      class="img-thumbnail rounded"
+                      style="max-height: 200px;"
+                    />
                   </div>
                 </div>
               </div>
@@ -272,8 +286,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { SVGRenderer } from 'echarts/renderers'
+import { CanvasRenderer, SVGRenderer } from 'echarts/renderers'
 import { PieChart, BarChart, ScatterChart } from 'echarts/charts'
 import {
   TitleComponent,
@@ -295,8 +308,6 @@ const CASILLEROS_POR_PARED = 88
 
 const assignments = ref([])
 const hasData = ref(false)
-
-// Key para forzar re-render de gráficos
 const chartKey = ref(0)
 
 // Modal edición/nuevo
@@ -315,30 +326,18 @@ const periodosDisponibles = [
   { label: `Enero - Abril ${currentYear + 1}`, value: `Enero - Abril ${currentYear + 1}` }
 ]
 
-const ocupados = computed(() => assignments.value.filter(a => a.en_uso === 'Si').length)
-const disponibles = computed(() => TOTAL_CASILLEROS - ocupados.value)
-const alDia = computed(() => assignments.value.filter(a => isAlDia(a)).length)
-const adeudos = computed(() => ocupados.value - alDia.value)
+// Contadores (Asignado / En Uso / Sin asignar)
+const asignados = computed(() => assignments.value.length)
+const sinAsignar = computed(() => Math.max(TOTAL_CASILLEROS - asignados.value, 0))
+const enUso = computed(() => assignments.value.filter(a => a.en_uso === 'Si').length)
 
-function isAlDia(item) {
-  if (!item.fecha_prestamo || !item.periodo) return false
-  const fecha = new Date(item.fecha_prestamo)
-  const month = fecha.getMonth() + 1
-  if (item.periodo.includes('Enero - Abril')) return month >= 1 && month <= 4
-  if (item.periodo.includes('Mayo - Agosto')) return month >= 5 && month <= 8
-  if (item.periodo.includes('Septiembre - Diciembre')) return month >= 9 && month <= 12
-  return false
-}
-
-// --- NUEVA FUNCIÓN PARA PROCESAR IMÁGENES ---
 const obtenerUrlImagen = (rutaFoto) => {
-  if (!rutaFoto) return '';
+  if (!rutaFoto) return ''
   if (rutaFoto.startsWith('http://') || rutaFoto.startsWith('https://')) {
-    return rutaFoto;
+    return rutaFoto
   }
-  return UPLOAD_URL + rutaFoto;
-};
-// --------------------------------------------
+  return UPLOAD_URL + rutaFoto
+}
 
 // Validaciones
 const matriculaExistente = computed(() => {
@@ -358,6 +357,7 @@ const casilleroOcupado = computed(() => {
 
 const hasValidationError = computed(() => matriculaExistente.value || celularExistente.value || casilleroOcupado.value)
 
+// Gráfico de Dona
 const doughnutOption = computed(() => ({
   tooltip: { trigger: 'item' },
   legend: { orient: 'horizontal', bottom: 10 },
@@ -367,67 +367,65 @@ const doughnutOption = computed(() => ({
     center: ['50%', '50%'],
     itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
     data: [
-      { value: ocupados.value, name: 'Ocupados', itemStyle: { color: '#dc3545' } },
-      { value: disponibles.value, name: 'Disponibles', itemStyle: { color: '#28a745' } }
+      { value: asignados.value, name: 'Asignados', itemStyle: { color: '#0d6efd' } },
+      { value: sinAsignar.value, name: 'Sin asignar', itemStyle: { color: '#28a745' } }
     ]
   }]
 }))
 
+// Gráfico de Barras
 const barOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: '5%', right: '5%', bottom: '10%', top: '10%' },
-  xAxis: { type: 'category', data: ['Al día', 'Adeudo', 'Disponibles'] },
+  xAxis: { type: 'category', data: ['Asignados', 'En Uso', 'Sin asignar'] },
   yAxis: { type: 'value', name: 'Casilleros' },
   series: [{
     type: 'bar',
     barWidth: '60%',
     itemStyle: {
       borderRadius: [8, 8, 0, 0],
-      color: params => ['#0d6efd', '#dc3545', '#28a745'][params.dataIndex]
+      color: params => ['#0d6efd', '#0dcaf0', '#28a745'][params.dataIndex]
     },
-    data: [alDia.value, adeudos.value, disponibles.value],
+    data: [asignados.value, enUso.value, sinAsignar.value],
     label: { show: true, position: 'top', fontSize: 16, fontWeight: 'bold' }
   }]
 }))
 
+// Mapa del Pasillo
 const hallwayOption = computed(() => {
   const data = []
   const occupiedMap = new Map(
-    assignments.value
-      .filter(a => a.en_uso === 'Si')
-      .map(a => [a.numero_casillero, a])
+    assignments.value.map(a => [a.numero_casillero, a])
   )
 
-let lockerNum = 1
-// Calcula las columnas basándose en la pared que tenga más casilleros
-const maxCols = Math.ceil(Math.max(CASILLEROS_POR_PARED, TOTAL_CASILLEROS - CASILLEROS_POR_PARED) / 5)
-const columnLabels = Array.from({ length: maxCols }, (_, i) => String.fromCharCode(65 + i))
+  let lockerNum = 1
+  const maxCols = Math.ceil(Math.max(CASILLEROS_POR_PARED, TOTAL_CASILLEROS - CASILLEROS_POR_PARED) / 5)
+  const columnLabels = Array.from({ length: maxCols }, (_, i) => String.fromCharCode(65 + i))
 
   // Pared superior
   for (let col = 0; col < maxCols; col++) {
     for (let row = 0; row < 5; row++) {
       if (lockerNum > CASILLEROS_POR_PARED) break
       const item = occupiedMap.get(lockerNum)
-      const status = item ? (isAlDia(item) ? 1 : 2) : 0
+      const status = item ? 1 : 0
       const position = `${columnLabels[col]}${row + 1}`
 
       const tooltipInfo = item
         ? `
           <div style="text-align:center; max-width:260px; padding:8px;">
-           ${item.foto_credencial ? `<img src="${obtenerUrlImagen(item.foto_credencial)}" style="width:130px; height:170px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">` : ''}
+            ${item.foto_credencial ? `<img src="${obtenerUrlImagen(item.foto_credencial)}" style="width:130px; height:170px; object-fit:cover; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.5);">` : ''}
             <div style="margin-top:10px;">
               <strong style="font-size:1.1em;">${item.alumno}</strong><br>
               Matrícula: ${item.matricula}<br>
               Posición: ${position}<br>
-              Estado: ${isAlDia(item) ? 'Al día' : 'Adeudo'}<br>
+              Asignación: Asignado<br>
               ${item.notas ? '<em style="font-size:0.9em;">' + item.notas + '</em>' : ''}
             </div>
           </div>
         `
-        : `<strong>Disponible</strong><br>Posición: ${position}<br>#${lockerNum}`
+        : `<strong>Sin asignar</strong><br>Posición: ${position}<br>#${lockerNum}`
 
       data.push({ value: [col, row + 1, status, lockerNum, tooltipInfo, item] })
-
       lockerNum++
     }
   }
@@ -438,7 +436,7 @@ const columnLabels = Array.from({ length: maxCols }, (_, i) => String.fromCharCo
     for (let row = 0; row < 5; row++) {
       if (lockerNum > TOTAL_CASILLEROS) break
       const item = occupiedMap.get(lockerNum)
-      const status = item ? (isAlDia(item) ? 1 : 2) : 0
+      const status = item ? 1 : 0
       const position = `${columnLabels[col]}${row + 5}`
 
       const tooltipInfo = item
@@ -449,20 +447,18 @@ const columnLabels = Array.from({ length: maxCols }, (_, i) => String.fromCharCo
               <strong style="font-size:1.1em;">${item.alumno}</strong><br>
               Matrícula: ${item.matricula}<br>
               Posición: ${position}<br>
-              Estado: ${isAlDia(item) ? 'Al día' : 'Adeudo'}<br>
+              Asignación: Asignado<br>
               ${item.notas ? '<em style="font-size:0.9em;">' + item.notas + '</em>' : ''}
             </div>
           </div>
         `
-        : `<strong>Disponible</strong><br>Posición: ${position}<br>#${lockerNum}`
+        : `<strong>Sin asignar</strong><br>Posición: ${position}<br>#${lockerNum}`
 
       data.push({ value: [col, row + 7, status, lockerNum, tooltipInfo, item] })
-
       lockerNum++
     }
   }
 
-  // Tamaño dinámico según pantalla
   const isMobile = window.innerWidth < 768
   const isTablet = window.innerWidth < 992
   const symbolSize = isMobile ? [60, 45] : isTablet ? [75, 55] : [100, 75]
@@ -494,12 +490,7 @@ const columnLabels = Array.from({ length: maxCols }, (_, i) => String.fromCharCo
       symbol: 'roundRect',
       symbolSize: symbolSize,
       itemStyle: {
-        color: p => {
-          const s = p.data.value[2]
-          if (s === 0) return '#28a745'
-          if (s === 1) return '#0d6efd'
-          return '#dc3545'
-        },
+        color: p => (p.data.value[2] === 1 ? '#0d6efd' : '#28a745'),
         borderColor: '#fff',
         borderWidth: 3,
         borderRadius: 15,
@@ -526,14 +517,13 @@ function handleCasilleroClick(params) {
   const item = params.data.value[5]
 
   if (item) {
-      form.value = {
-        ...item,
-        notas: item.notas || ''
-      }
-      // USAR LA NUEVA FUNCIÓN AQUÍ:
-      previewCredencial.value = item.foto_credencial ? obtenerUrlImagen(item.foto_credencial) : null
-      previewCasillero.value = item.foto_casillero ? obtenerUrlImagen(item.foto_casillero) : null
-    } else {
+    form.value = {
+      ...item,
+      notas: item.notas || ''
+    }
+    previewCredencial.value = item.foto_credencial ? obtenerUrlImagen(item.foto_credencial) : null
+    previewCasillero.value = item.foto_casillero ? obtenerUrlImagen(item.foto_casillero) : null
+  } else {
     form.value = {
       id: null,
       alumno: '',
@@ -543,7 +533,7 @@ function handleCasilleroClick(params) {
       celular: '',
       matricula: '',
       numero_casillero: lockerNum,
-      periodo: periodosDisponibles[2].value,
+      periodo: periodosDisponibles[3].value,
       en_uso: 'Si',
       fecha_prestamo: todayDate,
       foto_credencial: null,
@@ -635,14 +625,7 @@ function goBack() {
   router.push('/')
 }
 
-function closeNavbar() {
-  const navbarCollapse = document.getElementById('navbarNav')
-  if (navbarCollapse && navbarCollapse.classList.contains('show')) {
-    const bsCollapse = new bootstrap.Collapse(navbarCollapse, { toggle: false })
-    bsCollapse.hide()
-  }
-}
-
+// Tutores con opción de agregar nuevos y guardarlos en localStorage
 const TUTORES_BASE = [
   'Aparicio Maldonado Jenny',
   'Arroyo López Carlos',
@@ -700,18 +683,15 @@ use([
 </script>
 
 <style scoped>
-/* Wrapper para centrar y escalado */
 .dashboard-wrapper {
   max-width: 2000px;
   margin: 1;
 }
 
-/* Contenido escalado en desktop */
 .dashboard-content {
-  padding: 5px 5px; /* Márgenes laterales mínimos */
+  padding: 5px 5px;
 }
 
-/* Escalado suave en desktop grande (zoom ~75%) */
 @media (min-width: 1500px) {
   .dashboard-content {
     transform: scale(0.70);
@@ -719,7 +699,6 @@ use([
   }
 }
 
-/* Laptop normal: escala un poco menos */
 @media (min-width: 1000px) and (max-width: 1500px) {
   .dashboard-content {
     transform: scale(0.75);
@@ -727,7 +706,6 @@ use([
   }
 }
 
-/* Móvil: sin escalado */
 @media (max-width: 991px) {
   .dashboard-content {
     transform: none;
@@ -735,12 +713,10 @@ use([
   }
 }
 
-/* Navbar siempre normal */
 .navbar.fixed-top {
   transform: none !important;
 }
 
-/* Gráficos usan más espacio */
 .chart {
   height: 400px !important;
   width: 100% !important;
@@ -748,7 +724,7 @@ use([
 
 .hallway-chart {
   height: 950px !important;
-  width: 3400px !important; /* Más ancho para aprovechar el espacio escalado */
+  width: 3400px !important;
 }
 
 .map-container {
@@ -757,7 +733,6 @@ use([
   -webkit-overflow-scrolling: touch;
 }
 
-/* Responsividad del mapa */
 @media (max-width: 1200px) {
   .hallway-chart { width: 2800px !important; }
 }
@@ -769,8 +744,8 @@ use([
   .chart { height: 300px !important; }
 }
 
-.legend { 
-  font-size: 0.95rem; 
+.legend {
+  font-size: 0.95rem;
 }
 
 .dot {
@@ -781,6 +756,6 @@ use([
   margin-right: 6px;
 }
 .dot.available { background-color: #28a745; }
-.dot.paid { background-color: #0d6efd; }
-.dot.debt { background-color: #dc3545; }
+.dot.assigned { background-color: #0d6efd; }
 </style>
+
