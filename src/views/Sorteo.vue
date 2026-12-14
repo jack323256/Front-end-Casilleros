@@ -43,7 +43,7 @@
               v-model.number="nuevaExcepcion.numero_casillero_fijo"
               type="number"
               min="1"
-              max="175"
+              :max="config.total_casilleros"
               class="form-control"
               placeholder="Auto"
             />
@@ -102,10 +102,10 @@
       </div>
       <div class="card-body">
         <div class="row g-3 align-items-end">
-          <div class="col-12 col-md-4">
-            <label class="form-label fw-bold">Archivo CSV del Área de Mantenimiento</label>
+          <div class="col-12 col-md-3">
+            <label class="form-label fw-bold">Archivo CSV del Área</label>
             <input type="file" accept=".csv" class="form-control" @change="subirCSV" />
-            <small class="text-muted">Se excluyen automáticamente alumnos de 10° (Estadía).</small>
+            <small class="text-muted">Excluye 10° (Estadía) y sube +1 el grado.</small>
           </div>
 
           <div class="col-12 col-md-3">
@@ -120,33 +120,47 @@
             <input v-model.number="config.total_casilleros" type="number" min="1" class="form-control" />
           </div>
 
-          <div class="col-6 col-md-3 d-grid">
+          <div class="col-6 col-md-2">
+            <label class="form-label fw-bold" title="Reservados para Chico/Chica UTXJ, Mejor Aprovechamiento y Servicio">
+              Apartados Directos
+            </label>
+            <input
+              v-model.number="config.lugares_apartados"
+              type="number"
+              min="0"
+              :max="config.total_casilleros"
+              class="form-control border-warning"
+            />
+            <small class="text-muted">Casilleros #1 al #{{ config.lugares_apartados }}</small>
+          </div>
+
+          <div class="col-12 col-md-2 d-grid">
             <button
               class="btn btn-warning fw-bold"
               :disabled="!participantes.length || cargando"
               @click="simularSorteo"
             >
-              <i class="bi bi-dice-5 me-2"></i>
-              {{ resultadoSorteo ? 'Volver a Sortear' : 'Ejecutar Sorteo (Vista Previa)' }}
+              <i class="bi bi-dice-5 me-1"></i>
+              {{ resultadoSorteo ? 'Re-Sortear' : 'Sortear' }}
             </button>
           </div>
         </div>
 
         <!-- Excluir alumnos dados de baja -->
-      <div class="mt-3" v-if="participantes.length">
-        <label class="form-label fw-bold text-danger">
-          <i class="bi bi-person-x-fill me-1"></i>Excluir alumnos dados de baja (opcional)
-        </label>
-        <textarea
-          v-model="textoBajas"
-          class="form-control"
-          rows="2"
-          placeholder="Pega aquí las matrículas dadas de baja separadas por coma o salto de línea (ej: 250318, 260095)"
-        ></textarea>
-        <small class="text-muted">
-          Se excluirán <strong>{{ matriculasBaja.length }}</strong> matrícula(s) antes de realizar el sorteo.
-        </small>
-      </div>
+        <div class="mt-3" v-if="participantes.length">
+          <label class="form-label fw-bold text-danger">
+            <i class="bi bi-person-x-fill me-1"></i>Excluir alumnos dados de baja (opcional)
+          </label>
+          <textarea
+            v-model="textoBajas"
+            class="form-control"
+            rows="2"
+            placeholder="Pega aquí las matrículas dadas de baja separadas por coma o salto de línea (ej: 250318, 260095)"
+          ></textarea>
+          <small class="text-muted">
+            Se excluirán <strong>{{ matriculasBaja.length }}</strong> matrícula(s) antes de realizar el sorteo.
+          </small>
+        </div>
 
         <!-- Resumen de carga CSV -->
         <div v-if="resumenCSV" class="row g-3 mt-3 text-center">
@@ -174,18 +188,21 @@
 
     <!-- PASO 3: RESULTADOS, EXPORTACIÓN Y CONFIRMACIÓN -->
     <div v-if="resultadoSorteo" class="card shadow mb-5">
-      <div class="card-header bg-success text-white d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="card-header bg-success text-white d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2">
         <h5 class="mb-0">3. Vista Previa del Sorteo — {{ config.periodo }}</h5>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-dark btn-sm fw-bold" @click="exportarListadoPDF">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF por Grupo (WhatsApp)
+          </button>
           <button class="btn btn-light btn-sm fw-bold" @click="exportarResultadosCSV">
             <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar CSV
           </button>
           <button
             class="btn btn-danger btn-sm fw-bold"
             :disabled="aplicando"
-            @click="aplicarSorteo"
+            @click="abrirModalPassword"
           >
-            <i class="bi bi-check-circle me-1"></i>
+            <i class="bi bi-lock-fill me-1"></i>
             {{ aplicando ? 'Aplicando...' : 'Confirmar y Aplicar a Base de Datos' }}
           </button>
         </div>
@@ -193,17 +210,30 @@
 
       <div class="card-body">
         <div class="alert alert-warning py-2">
-          <i class="bi bi-exclamation-triangle-fill me-2"></i>
-          Al presionar <strong>Confirmar y Aplicar</strong>, se resetearán los casilleros actuales (excepto las excepciones activas) y se actualizarán automáticamente la <strong>Lista de Casilleros</strong> y el <strong>Dashboard</strong>.
+          <i class="bi bi-shield-lock-fill me-2"></i>
+          Para aplicar cambios a la base de datos se solicitará la <strong>contraseña de administrador</strong>.
+          Los <strong>{{ resultadoSorteo.resumen.apartados ?? config.lugares_apartados }} casilleros apartados</strong>
+          quedarán libres (verdes) en el Dashboard para que puedas asignarlos manualmente a los ganadores de
+          <strong>Chico/Chica UTXJ, Mejor Aprovechamiento y Cumplimiento de Servicio</strong>.
         </div>
 
         <!-- Tarjetas de resumen del sorteo -->
         <div class="row g-3 text-center mb-4">
           <div class="col-6 col-md-3">
+            <div class="card border-warning">
+              <div class="card-body py-2">
+                <h3 class="fw-bold text-warning mb-0">
+                  {{ resultadoSorteo.resumen.apartados ?? 0 }}
+                </h3>
+                <small>Apartados (Manual)</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
             <div class="card border-info">
               <div class="card-body py-2">
                 <h3 class="fw-bold text-info mb-0">{{ resultadoSorteo.resumen.directas }}</h3>
-                <small>Excepciones (Directos)</small>
+                <small>Excepciones Activas</small>
               </div>
             </div>
           </div>
@@ -220,14 +250,6 @@
               <div class="card-body py-2">
                 <h3 class="fw-bold text-secondary mb-0">{{ resultadoSorteo.resumen.no_seleccionados }}</h3>
                 <small>No Seleccionados</small>
-              </div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="card border-primary">
-              <div class="card-body py-2">
-                <h3 class="fw-bold text-primary mb-0">{{ resultadoSorteo.resumen.casilleros_libres }}</h3>
-                <small>Casilleros Libres</small>
               </div>
             </div>
           </div>
@@ -318,6 +340,56 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL DE CONTRASEÑA PARA CONFIRMAR Y APLICAR SORTEO -->
+    <div
+      v-if="showPasswordModal"
+      class="modal fade show d-block"
+      tabindex="-1"
+      style="background: rgba(0, 0, 0, 0.6);"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-danger">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">
+              <i class="bi bi-shield-lock-fill me-2"></i>Confirmación de Seguridad
+            </h5>
+            <button type="button" class="btn-close btn-close-white" @click="cerrarModalPassword"></button>
+          </div>
+          <form @submit.prevent="confirmarConPassword">
+            <div class="modal-body">
+              <p class="mb-3">
+                Esta acción <strong>borrará las asignaciones actuales</strong> y registrará el nuevo sorteo
+                para <strong>{{ config.periodo }}</strong>. Ingresa la contraseña de autorización para continuar:
+              </p>
+              <label class="form-label fw-bold">Contraseña de Administrador</label>
+              <input
+                v-model="passwordInput"
+                type="password"
+                class="form-control form-control-lg"
+                :class="{ 'is-invalid': errorPassword }"
+                placeholder="Ingresa la contraseña..."
+                autocomplete="off"
+                required
+                autofocus
+              />
+              <div v-if="errorPassword" class="invalid-feedback">
+                Contraseña incorrecta. Operación cancelada.
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" @click="cerrarModalPassword">
+                Cancelar
+              </button>
+              <button type="submit" class="btn btn-danger fw-bold" :disabled="aplicando">
+                <i class="bi bi-check-circle me-1"></i>
+                {{ aplicando ? 'Aplicando...' : 'Autorizar y Aplicar Sorteo' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -329,6 +401,7 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const BASE_URL = 'https://back-end-casilleros.onrender.com'
+const PASSWORD_AUTORIZACION = '307112815'
 
 const assignmentsActuales = ref([])
 const excepciones = ref([])
@@ -341,6 +414,11 @@ const aplicando = ref(false)
 const tabActiva = ref('asignados')
 const filtroTabla = ref('')
 
+// Modal de seguridad
+const showPasswordModal = ref(false)
+const passwordInput = ref('')
+const errorPassword = ref(false)
+
 const year = new Date().getFullYear()
 const periodosDisponibles = [
   `Enero - Abril ${year}`,
@@ -350,9 +428,10 @@ const periodosDisponibles = [
 ]
 
 const config = ref({
-  periodo: periodosDisponibles[0],
-  total_casilleros: 175,
-  en_uso: 'Si'
+  periodo: periodosDisponibles[3], // Enero - Abril 2027 por defecto
+  total_casilleros: 170,
+  lugares_apartados: 10,           // 10 lugares apartados directos (#1 al #10)
+  en_uso: ''                       // Empiezan sin reclamar (rojo)
 })
 
 const nuevaExcepcion = ref({
@@ -484,6 +563,7 @@ async function simularSorteo() {
       participantes: participantes.value,
       matriculas_baja: matriculasBaja.value,
       total_casilleros: config.value.total_casilleros,
+      lugares_apartados: config.value.lugares_apartados,
       periodo: config.value.periodo
     })
     resultadoSorteo.value = res.data
@@ -495,12 +575,26 @@ async function simularSorteo() {
   }
 }
 
-async function aplicarSorteo() {
-  const ok = confirm(
-    '¿Confirmas aplicar este sorteo? Se resetearán todos los casilleros actuales (conservando únicamente las excepciones) y se actualizarán Lista y Dashboard.'
-  )
-  if (!ok) return
+function abrirModalPassword() {
+  passwordInput.value = ''
+  errorPassword.value = false
+  showPasswordModal.value = true
+}
 
+function cerrarModalPassword() {
+  showPasswordModal.value = false
+  passwordInput.value = ''
+  errorPassword.value = false
+}
+
+async function confirmarConPassword() {
+  if (passwordInput.value.trim() !== PASSWORD_AUTORIZACION) {
+    errorPassword.value = true
+    toast.error('Contraseña incorrecta')
+    return
+  }
+
+  errorPassword.value = false
   aplicando.value = true
   try {
     const res = await axios.post(`${BASE_URL}/sorteo/aplicar`, {
@@ -510,6 +604,7 @@ async function aplicarSorteo() {
       en_uso: config.value.en_uso
     })
     toast.success(res.data.message)
+    cerrarModalPassword()
     await cargarDatosIniciales()
     router.push('/dashboard')
   } catch (err) {
@@ -556,5 +651,401 @@ function exportarResultadosCSV() {
   URL.revokeObjectURL(url)
 }
 
+function abreviarCarrera(carrera) {
+  const c = (carrera || '').toLowerCase()
+  if (c.includes('ingenier')) return 'IMI'
+  if (c.includes('petrolero')) return 'MP'
+  if (c.includes('soldadura')) return 'MS'
+  if (c.includes('industrial')) return 'MI'
+  return carrera || 'MI'
+}
+
+function exportarListadoPDF() {
+  if (!todosAsignados.value.length) {
+    toast.warning('Primero ejecuta el sorteo para generar el listado en PDF.')
+    return
+  }
+
+  // Agrupar beneficiados por Grado + Grupo + Carrera
+  const gruposMap = new Map()
+  for (const item of todosAsignados.value) {
+    const sigla = abreviarCarrera(item.carrera)
+    const clave = `${item.cuatrimestre}°${item.grupo} ${sigla}`
+    if (!gruposMap.has(clave)) {
+      gruposMap.set(clave, {
+        clave,
+        grado: Number(item.cuatrimestre),
+        grupo: item.grupo,
+        sigla,
+        carrera: item.carrera || 'Mantenimiento Industrial',
+        alumnos: []
+      })
+    }
+    gruposMap.get(clave).alumnos.push(item)
+  }
+
+  const gruposOrdenados = Array.from(gruposMap.values()).sort((a, b) => {
+    if (a.grado !== b.grado) return a.grado - b.grado
+    if (a.sigla !== b.sigla) return a.sigla.localeCompare(b.sigla)
+    return a.grupo.localeCompare(b.grupo)
+  })
+
+  gruposOrdenados.forEach(g => {
+    g.alumnos.sort((a, b) => a.alumno.localeCompare(b.alumno))
+  })
+
+  const logoUrl = `${window.location.origin}/logos/Somos_Mantenimiento.png`
+  const fechaGeneracion = new Date().toLocaleDateString('es-MX', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  })
+
+  const bloquesGruposHTML = gruposOrdenados
+    .map(g => {
+      const filas = g.alumnos
+        .map(
+          (al, idx) => `
+          <tr>
+            <td class="col-num">${idx + 1}</td>
+            <td class="col-casillero"><span class="badge-casillero">#${al.numero_casillero}</span></td>
+            <td class="col-mat">${al.matricula}</td>
+            <td class="col-nombre">${al.alumno}</td>
+            <td class="col-tipo">
+              <span class="tag ${al.tipo === 'Excepción' ? 'tag-directo' : 'tag-sorteo'}">
+                ${al.tipo === 'Excepción' ? 'Directo' : 'Sorteo'}
+              </span>
+            </td>
+          </tr>`
+        )
+        .join('')
+
+      return `
+        <section class="grupo-card">
+          <div class="grupo-header">
+            <div>
+              <span class="grupo-titulo">${g.clave}</span>
+              <span class="grupo-carrera">${g.carrera}</span>
+            </div>
+            <span class="grupo-count">${g.alumnos.length} beneficiado(s)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-casillero">Casillero</th>
+                <th class="col-mat">Matrícula</th>
+                <th class="col-nombre">Nombre del Estudiante</th>
+                <th class="col-tipo">Asignación</th>
+              </tr>
+            </thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </section>`
+    })
+    .join('')
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Listado Oficial de Casilleros - ${config.value.periodo}</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 12mm 12mm 14mm 12mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .hero {
+      background: linear-gradient(135deg, #004d47 0%, #00796b 65%, #169889 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 5px;
+    }
+    .hero-kicker {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+    .hero-sub {
+      font-size: 11.5px;
+      opacity: 0.95;
+    }
+    .hero-right {
+      text-align: right;
+      font-size: 10px;
+    }
+    .hashtag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .alerta-fecha {
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      border-left: 6px solid #dc2626;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .alerta-fecha strong {
+      color: #b91c1c;
+    }
+    .reglamento-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .reglamento-title {
+      color: #005a54;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 0 0 8px 0;
+      letter-spacing: 0.5px;
+      border-bottom: 1.5px solid #5eead4;
+      padding-bottom: 4px;
+    }
+    .reglamento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      margin: 0;
+      padding-left: 16px;
+    }
+    .reglamento-grid li {
+      margin-bottom: 3px;
+      font-size: 10.2px;
+    }
+    .resumen-strip {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-pill {
+      flex: 1;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-pill .num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #005a54;
+    }
+    .stat-pill .lbl {
+      font-size: 9.5px;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .grupo-card {
+      margin-bottom: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .grupo-header {
+      background: #005a54;
+      color: #ffffff;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grupo-titulo {
+      font-size: 13px;
+      font-weight: 800;
+      margin-right: 8px;
+    }
+    .grupo-carrera {
+      font-size: 10px;
+      color: #ccfbf1;
+    }
+    .grupo-count {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      background: #e2f3f0;
+      color: #0f3d39;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      text-align: left;
+      border-bottom: 1px solid #99f6e4;
+    }
+    td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 10.5px;
+    }
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .col-num { width: 32px; text-align: center; color: #64748b; }
+    .col-casillero { width: 78px; text-align: center; }
+    .col-mat { width: 82px; font-family: Consolas, monospace; font-weight: 600; }
+    .col-tipo { width: 74px; text-align: center; }
+    .badge-casillero {
+      display: inline-block;
+      background: #00695c;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10.5px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .tag-sorteo { background: #dcfce7; color: #166534; }
+    .tag-directo { background: #fef3c7; color: #92400e; }
+    .footer-inst {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 2px solid #005a54;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-left">
+      <img src="${logoUrl}" class="hero-logo" onerror="this.style.display='none'" />
+      <div>
+        <div class="hero-kicker">Universidad Tecnológica de Xicotepec de Juárez · División de Mantenimiento Industrial</div>
+        <div class="hero-title">Listado de Casilleros Asignados por Grupo</div>
+        <div class="hero-sub">Cuatrimestre ${config.value.periodo} · Dra. Irasema Carrera Muñoz</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hashtag">#TerritorioTigrillos</div><br />
+      <span>Generado: ${fechaGeneracion}</span>
+    </div>
+  </header>
+
+  <div class="alerta-fecha">
+    <strong>FECHA LÍMITE PARA RECLAMAR TU CASILLERO: 15 DE ENERO DE 2027.</strong>
+    Para reclamarlo deberás acudir al <strong>Laboratorio de Automatización</strong> presentando tu
+    <strong>credencial escolar</strong>, <strong>fotografía de tu casillero asignado</strong> y actualizar tus datos
+    (<strong>Teléfono celular, Grupo y Tutor</strong>). De no reclamarlo antes de la fecha límite,
+    <strong>la asignación será anulada automáticamente</strong> y se otorgará a otro estudiante.
+  </div>
+
+  <div class="reglamento-box">
+    <h2 class="reglamento-title">Condiciones y Reglamento Obligatorio de Uso</h2>
+    <ul class="reglamento-grid">
+      <li><strong>Candado obligatorio:</strong> Todo estudiante asignado deberá colocar su propio candado para resguardar sus pertenencias.</li>
+      <li><strong>Mantenimiento preventivo:</strong> Mantener el casillero limpio, ordenado y en óptimas condiciones físicas.</li>
+      <li><strong>Participación en la Academia:</strong> Participar en las actividades de la Academia y acudir al llamado cuando sea requerido.</li>
+      <li><strong>Uso compartido (máximo 3 personas):</strong> Se permite compartir el casillero con un máximo de <strong>3 estudiantes</strong>, exclusivamente de la División de Mantenimiento Industrial.</li>
+      <li><strong>Uso exclusivo e intransferible:</strong> Uso exclusivo para estudiantes del área de Mantenimiento Industrial. Prohibido traspasarlo a terceros o permitir su uso a otras carreras.</li>
+      <li><strong>Responsabilidad total:</strong> Durante toda la estancia, el titular es el único responsable del contenido y de las personas con quienes comparte el casillero.</li>
+      <li><strong>Corte de candado prohibido sin autorización:</strong> Está absolutamente prohibido cortar el candado sin autorización previa. Solo el <strong>titular</strong> puede solicitar el corte informando el motivo y deberá contar con un <strong>nuevo candado en mano</strong> para salvaguardar su contenido.</li>
+      <li><strong>Entrega al finalizar el cuatrimestre:</strong> Al término del cuatrimestre en curso, deberá desocuparse y entregarse el casillero para realizar la nueva asignación.</li>
+    </ul>
+  </div>
+
+  <div class="resumen-strip">
+    <div class="stat-pill">
+      <div class="num">${todosAsignados.value.length}</div>
+      <div class="lbl">Estudiantes en Listado</div>
+    </div>
+    <div class="stat-pill">
+      <div class="num">${gruposOrdenados.length}</div>
+      <div class="lbl">Grupos Beneficiados</div>
+    </div>
+    <div class="stat-pill">
+      <div class="num">${resultadoSorteo.value.resumen.apartados ?? config.value.lugares_apartados}</div>
+      <div class="lbl">Apartados Directos (UTXJ / Aprov. / Serv.)</div>
+    </div>
+  </div>
+
+  ${bloquesGruposHTML}
+
+  <footer class="footer-inst">
+    <div><strong>Universidad Tecnológica de Xicotepec de Juárez</strong> · División de Mantenimiento Industrial</div>
+    <div>#TerritorioTigrillos · Laboratorio de Automatización</div>
+  </footer>
+</body>
+</html>`
+
+  const ventana = window.open('', '_blank', 'width=1000,height=800')
+  if (!ventana) {
+    toast.error('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para descargar el PDF.')
+    return
+  }
+
+  ventana.document.open()
+  ventana.document.write(html)
+  ventana.document.close()
+
+  setTimeout(() => {
+    ventana.focus()
+    ventana.print()
+  }, 500)
+}
+
 onMounted(() => cargarDatosIniciales())
 </script>
+
