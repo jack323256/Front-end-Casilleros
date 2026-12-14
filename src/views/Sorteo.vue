@@ -97,15 +97,23 @@
 
     <!-- PASO 2: CARGAR CSV Y CONFIGURAR SORTEO -->
     <div class="card shadow mb-4">
-      <div class="card-header bg-primary text-white">
+      <div class="card-header bg-primary text-white d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
         <h5 class="mb-0">2. Cargar Listado CSV de Alumnos y Configurar Sorteo</h5>
+        <button
+          v-if="esVistaPrevia && assignmentsActuales.length"
+          type="button"
+          class="btn btn-light btn-sm fw-bold"
+          @click="cargarListadoDesdeBD(true)"
+        >
+          <i class="bi bi-database-check me-1"></i>Volver al Listado Guardado en BD
+        </button>
       </div>
       <div class="card-body">
         <div class="row g-3 align-items-end">
           <div class="col-12 col-md-3">
             <label class="form-label fw-bold">Archivo CSV del Área</label>
             <input type="file" accept=".csv" class="form-control" @change="subirCSV" />
-            <small class="text-muted">Excluye 10° (Estadía) y sube +1 el grado.</small>
+            <small class="text-muted">Excluye 6° y 10° (Estadía) y sube +1 el grado.</small>
           </div>
 
           <div class="col-12 col-md-3">
@@ -141,7 +149,7 @@
               @click="simularSorteo"
             >
               <i class="bi bi-dice-5 me-1"></i>
-              {{ resultadoSorteo ? 'Re-Sortear' : 'Sortear' }}
+              {{ esVistaPrevia ? 'Re-Sortear' : 'Sortear' }}
             </button>
           </div>
         </div>
@@ -179,17 +187,25 @@
           <div class="col-4">
             <div class="p-3 border rounded bg-light">
               <h4 class="mb-0 fw-bold text-danger">{{ resumenCSV.total_excluidos_decimo }}</h4>
-              <small class="text-muted">Excluidos (10° Estadía)</small>
+              <small class="text-muted">Excluidos (6° y 10° Estadía)</small>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- PASO 3: RESULTADOS, EXPORTACIÓN Y CONFIRMACIÓN -->
+    <!-- PASO 3: RESULTADOS (DESDE BD O VISTA PREVIA), EXPORTACIÓN Y CONFIRMACIÓN -->
     <div v-if="resultadoSorteo" class="card shadow mb-5">
-      <div class="card-header bg-success text-white d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2">
-        <h5 class="mb-0">3. Vista Previa del Sorteo — {{ config.periodo }}</h5>
+      <div
+        class="card-header text-white d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2"
+        :class="esVistaPrevia ? 'bg-warning text-dark' : 'bg-success'"
+      >
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="mb-0">
+            3. {{ esVistaPrevia ? 'Vista Previa del Nuevo Sorteo (Sin guardar)' : 'Listado Oficial Guardado en Base de Datos' }} — {{ config.periodo }}
+          </h5>
+        </div>
+
         <div class="d-flex flex-wrap gap-2">
           <button class="btn btn-dark btn-sm fw-bold" @click="exportarListadoPDF">
             <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF por Grupo (WhatsApp)
@@ -198,6 +214,7 @@
             <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar CSV
           </button>
           <button
+            v-if="esVistaPrevia"
             class="btn btn-danger btn-sm fw-bold"
             :disabled="aplicando"
             @click="abrirModalPassword"
@@ -209,15 +226,21 @@
       </div>
 
       <div class="card-body">
-        <div class="alert alert-warning py-2">
+        <div v-if="esVistaPrevia" class="alert alert-warning py-2">
           <i class="bi bi-shield-lock-fill me-2"></i>
-          Para aplicar cambios a la base de datos se solicitará la <strong>contraseña de administrador</strong>.
+          Esta es una <strong>vista previa</strong>. Para aplicar estos cambios a la base de datos presiona
+          <strong>Confirmar y Aplicar</strong> e ingresa la contraseña de administrador.
           Los <strong>{{ resultadoSorteo.resumen.apartados ?? config.lugares_apartados }} casilleros apartados</strong>
-          quedarán libres (verdes) en el Dashboard para que puedas asignarlos manualmente a los ganadores de
-          <strong>Chico/Chica UTXJ, Mejor Aprovechamiento y Cumplimiento de Servicio</strong>.
+          quedarán libres (verdes) en el Dashboard para asignación manual.
         </div>
 
-        <!-- Tarjetas de resumen del sorteo -->
+        <div v-else class="alert alert-success py-2">
+          <i class="bi bi-database-check me-2"></i>
+          Mostrando los <strong>{{ todosAsignados.length }} casilleros actualmente guardados en la base de datos</strong>.
+          Puedes descargar el <strong>PDF por Grupo</strong> o el <strong>CSV</strong> en cualquier momento sin volver a sortear.
+        </div>
+
+        <!-- Tarjetas de resumen -->
         <div class="row g-3 text-center mb-4">
           <div class="col-6 col-md-3">
             <div class="card border-warning">
@@ -225,7 +248,7 @@
                 <h3 class="fw-bold text-warning mb-0">
                   {{ resultadoSorteo.resumen.apartados ?? 0 }}
                 </h3>
-                <small>Apartados (Manual)</small>
+                <small>{{ esVistaPrevia ? 'Apartados (Manual)' : 'Libres / Apartados' }}</small>
               </div>
             </div>
           </div>
@@ -233,7 +256,7 @@
             <div class="card border-info">
               <div class="card-body py-2">
                 <h3 class="fw-bold text-info mb-0">{{ resultadoSorteo.resumen.directas }}</h3>
-                <small>Excepciones Activas</small>
+                <small>Excepciones / Directos</small>
               </div>
             </div>
           </div>
@@ -241,7 +264,7 @@
             <div class="card border-success">
               <div class="card-body py-2">
                 <h3 class="fw-bold text-success mb-0">{{ resultadoSorteo.resumen.sorteo }}</h3>
-                <small>Ganadores por Sorteo</small>
+                <small>Asignados por Sorteo</small>
               </div>
             </div>
           </div>
@@ -266,6 +289,7 @@
               Asignados ({{ todosAsignados.length }})
             </button>
             <button
+              v-if="esVistaPrevia"
               class="btn btn-sm"
               :class="tabActiva === 'espera' ? 'btn-primary' : 'btn-outline-primary'"
               @click="tabActiva = 'espera'"
@@ -408,6 +432,7 @@ const excepciones = ref([])
 const participantes = ref([])
 const resumenCSV = ref(null)
 const resultadoSorteo = ref(null)
+const esVistaPrevia = ref(false)
 
 const cargando = ref(false)
 const aplicando = ref(false)
@@ -493,8 +518,80 @@ async function cargarDatosIniciales() {
     ])
     assignmentsActuales.value = resAsig.data || []
     excepciones.value = resExc.data || []
+
+    // Cargar automáticamente el listado oficial desde la BD si hay casilleros asignados
+    if (assignmentsActuales.value.length && !esVistaPrevia.value) {
+      cargarListadoDesdeBD(false)
+    }
   } catch (err) {
     toast.error('Error al cargar casilleros y excepciones')
+  }
+}
+
+function cargarListadoDesdeBD(mostrarNotificacion = true) {
+  if (!assignmentsActuales.value.length) {
+    resultadoSorteo.value = null
+    esVistaPrevia.value = false
+    return
+  }
+
+  const directas = []
+  const sorteo = []
+
+  for (const a of assignmentsActuales.value) {
+    const notas = a.notas || ''
+    const esExcepcion = notas.toLowerCase().includes('excepción')
+    let carrera = 'Mantenimiento Industrial'
+
+    if (notas.includes(' - ')) {
+      carrera = notas.split(' - ').slice(1).join(' - ').trim() || carrera
+    }
+
+    const registro = {
+      matricula: a.matricula,
+      alumno: a.alumno,
+      carrera,
+      cuatrimestre: a.cuatrimestre,
+      grupo: a.grupo,
+      numero_casillero: a.numero_casillero,
+      tipo: esExcepcion ? 'Excepción' : 'Sorteo Aleatorio',
+      motivo: esExcepcion ? notas : 'Sorteo general',
+      periodo: a.periodo || config.value.periodo
+    }
+
+    if (esExcepcion) directas.push(registro)
+    else sorteo.push(registro)
+  }
+
+  directas.sort((a, b) => a.numero_casillero - b.numero_casillero)
+  sorteo.sort((a, b) => a.numero_casillero - b.numero_casillero)
+
+  const ocupados = directas.length + sorteo.length
+  const libres = Math.max(config.value.total_casilleros - ocupados, 0)
+
+  if (assignmentsActuales.value[0]?.periodo) {
+    config.value.periodo = assignmentsActuales.value[0].periodo
+  }
+
+  resultadoSorteo.value = {
+    asignaciones_directas: directas,
+    ganadores_sorteo: sorteo,
+    no_seleccionados: [],
+    resumen: {
+      total_casilleros: config.value.total_casilleros,
+      directas: directas.length,
+      sorteo: sorteo.length,
+      apartados: libres,
+      no_seleccionados: 0,
+      casilleros_libres: libres
+    }
+  }
+
+  esVistaPrevia.value = false
+  tabActiva.value = 'asignados'
+
+  if (mostrarNotificacion) {
+    toast.success(`Listado cargado desde la base de datos (${ocupados} asignados).`)
   }
 }
 
@@ -547,7 +644,6 @@ async function subirCSV(e) {
     const res = await axios.post(`${BASE_URL}/sorteo/cargar-csv`, formData)
     participantes.value = res.data.elegibles || []
     resumenCSV.value = res.data.resumen
-    resultadoSorteo.value = null
     toast.success(`CSV cargado: ${res.data.resumen.total_elegibles} elegibles`)
   } catch (err) {
     toast.error(err.response?.data?.message || 'Error al leer el archivo CSV')
@@ -567,6 +663,8 @@ async function simularSorteo() {
       periodo: config.value.periodo
     })
     resultadoSorteo.value = res.data
+    esVistaPrevia.value = true
+    tabActiva.value = 'asignados'
     toast.info('Vista previa del sorteo generada')
   } catch (err) {
     toast.error(err.response?.data?.message || 'Error al ejecutar sorteo')
@@ -605,6 +703,7 @@ async function confirmarConPassword() {
     })
     toast.success(res.data.message)
     cerrarModalPassword()
+    esVistaPrevia.value = false
     await cargarDatosIniciales()
     router.push('/dashboard')
   } catch (err) {
@@ -662,7 +761,7 @@ function abreviarCarrera(carrera) {
 
 function exportarListadoPDF() {
   if (!todosAsignados.value.length) {
-    toast.warning('Primero ejecuta el sorteo para generar el listado en PDF.')
+    toast.warning('No hay casilleros asignados para generar el PDF.')
     return
   }
 
@@ -975,7 +1074,7 @@ function exportarListadoPDF() {
       <div>
         <div class="hero-kicker">Universidad Tecnológica de Xicotepec de Juárez · División de Mantenimiento Industrial</div>
         <div class="hero-title">Listado de Casilleros Asignados por Grupo</div>
-        <div class="hero-sub">Cuatrimestre ${config.value.periodo}</div>
+        <div class="hero-sub">Cuatrimestre ${config.value.periodo} · Dra. Irasema Carrera Muñoz</div>
       </div>
     </div>
     <div class="hero-right">
