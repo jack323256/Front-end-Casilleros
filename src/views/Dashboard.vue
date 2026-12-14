@@ -155,28 +155,35 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold">Tutor</label>
-                  <select v-model="form.tutor" class="form-select" required>
-                    <option value="">Seleccione un tutor</option>
-                    <option>Aparicio Maldonado Jenny</option>
-                    <option>Arroyo López Carlos</option>
-                    <option>Blas Sánchez Luis Ángel</option>
-                    <option>Carbajal Fosado Arely</option>
-                    <option>Carrillo Ramírez Juan de Dios</option>
-                    <option>Flores Valderrabano Fermín</option>
-                    <option>Galindo Mentle Margarita</option>
-                    <option>Gómez Paniagua Jorge Armando</option>
-                    <option>Licona González Marlon</option>
-                    <option>López Pacheco Karla Paola</option>
-                    <option>Martínez Martínez Aristides</option>
-                    <option>Melo Ortega Óscar</option>
-                    <option>Morato González Mariela</option>
-                    <option>Pérez Olivares Raúl Arturo</option>
-                    <option>Quiroz Rodríguez Adolfo</option>
-                    <option>Saavedra Arellano Dennis Abril</option>
-                    <option>Valdez Aparicio María Magdalena</option>
-                    <option>Vargas Ferrer Juan</option>
-                  </select>
+                  <label class="form-label fw-bold">Tutor *</label>
+                  <div class="input-group">
+                    <select v-model="form.tutor" class="form-select" required>
+                      <option value="">Seleccione un tutor</option>
+                      <option v-for="t in tutores" :key="t" :value="t">{{ t }}</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary"
+                      @click="mostrarNuevoTutor = !mostrarNuevoTutor"
+                      title="Agregar nuevo tutor al listado"
+                    >
+                      <i class="bi bi-person-plus"></i>
+                    </button>
+                  </div>
+                
+                  <!-- Campo rápido para agregar un tutor que no esté en la lista -->
+                  <div v-if="mostrarNuevoTutor" class="input-group input-group-sm mt-2">
+                    <input
+                      v-model="nuevoTutorNombre"
+                      type="text"
+                      class="form-control"
+                      placeholder="Apellidos y Nombre del nuevo tutor"
+                      @keyup.enter.prevent="agregarNuevoTutor"
+                    />
+                    <button type="button" class="btn btn-success" @click="agregarNuevoTutor">
+                      Agregar
+                    </button>
+                  </div>
                 </div>
 
                 <div class="col-12 col-md-6">
@@ -304,7 +311,8 @@ const todayDate = new Date().toISOString().split('T')[0]
 const periodosDisponibles = [
   { label: `Enero - Abril ${currentYear}`, value: `Enero - Abril ${currentYear}` },
   { label: `Mayo - Agosto ${currentYear}`, value: `Mayo - Agosto ${currentYear}` },
-  { label: `Septiembre - Diciembre ${currentYear}`, value: `Septiembre - Diciembre ${currentYear}` }
+  { label: `Septiembre - Diciembre ${currentYear}`, value: `Septiembre - Diciembre ${currentYear}` },
+  { label: `Enero - Abril ${currentYear + 1}`, value: `Enero - Abril ${currentYear + 1}` }
 ]
 
 const ocupados = computed(() => assignments.value.filter(a => a.en_uso === 'Si').length)
@@ -633,6 +641,47 @@ function closeNavbar() {
     const bsCollapse = new bootstrap.Collapse(navbarCollapse, { toggle: false })
     bsCollapse.hide()
   }
+}
+
+const TUTORES_BASE = [
+  'Aparicio Maldonado Jenny',
+  'Arroyo López Carlos',
+  'Blas Sánchez Luis Ángel',
+  'Carbajal Fosado Arely',
+  'Carrillo Ramírez Juan de Dios',
+  'Flores Valderrabano Fermín',
+  'Galindo Mentle Margarita',
+  'Gómez Paniagua Jorge Armando',
+  'Licona González Marlon',
+  'López Pacheco Karla Paola',
+  'Martínez Martínez Aristides',
+  'Melo Ortega Óscar',
+  'Morato González Mariela',
+  'Pérez Olivares Raúl Arturo',
+  'Quiroz Rodríguez Adolfo',
+  'Saavedra Arellano Dennis Abril',
+  'Valdez Aparicio María Magdalena',
+  'Vargas Ferrer Juan'
+]
+
+const tutoresGuardados = JSON.parse(localStorage.getItem('tutores_casilleros') || '[]')
+const tutores = ref([...new Set([...TUTORES_BASE, ...tutoresGuardados])].sort())
+const mostrarNuevoTutor = ref(false)
+const nuevoTutorNombre = ref('')
+
+function agregarNuevoTutor() {
+  const nombre = nuevoTutorNombre.value.trim()
+  if (!nombre) return
+  if (!tutores.value.includes(nombre)) {
+    tutores.value.push(nombre)
+    tutores.value.sort()
+    const extras = tutores.value.filter(t => !TUTORES_BASE.includes(t))
+    localStorage.setItem('tutores_casilleros', JSON.stringify(extras))
+  }
+  form.value.tutor = nombre
+  nuevoTutorNombre.value = ''
+  mostrarNuevoTutor.value = false
+  toast.success(`Tutor "${nombre}" agregado al listado`)
 }
 
 onMounted(() => loadData())
