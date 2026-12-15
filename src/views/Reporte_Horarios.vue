@@ -383,7 +383,13 @@ const matrizHorario = computed(() => {
 });
 
 const cuatrimestreAutomatico = computed(() => {
-  const m = new Date().getMonth(); const y = new Date().getFullYear();
+  const m = new Date().getMonth(); // 0 = Enero, ..., 11 = Diciembre
+  const y = new Date().getFullYear();
+
+  if (m === 11) {
+    return `HORARIO ESCOLAR ENERO-ABRIL ${y + 1}`;
+  }
+
   return `HORARIO ESCOLAR ${m <= 3 ? "ENERO-ABRIL" : m <= 7 ? "MAYO-AGOSTO" : "SEPTIEMBRE-DICIEMBRE"} ${y}`;
 });
 
