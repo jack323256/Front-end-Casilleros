@@ -1,16 +1,22 @@
 <template>
   <div class="container-fluid py-3">
     <h1 class="text-center mb-4 text-primary fw-bold">
-      <i class="bi bi-shuffle me-2"></i>Sorteo Aleatorio de Casilleros
+      <i class="bi bi-shuffle me-2"></i>Sorteo Aleatorio de Casilleros y Mantenimiento
     </h1>
 
-    <!-- PASO 1: EXCEPCIONES (RENOVACIÓN / ASIGNACIÓN DIRECTA) -->
+    <!-- PASO 1: EXCEPCIONES (RENOVACIÓN / ASIGNACIÓN DIRECTA / ALTO RENDIMIENTO) -->
     <div class="card shadow mb-4">
       <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">1. Excepciones (Conservan casillero o asignación directa)</h5>
+        <h5 class="mb-0">1. Excepciones y Alto Rendimiento (Asignación directa — Exentos de mantenimiento)</h5>
         <span class="badge bg-warning text-dark">{{ excepcionesActivas.length }} activas</span>
       </div>
       <div class="card-body">
+        <div class="alert alert-info py-2 mb-3 small">
+          <i class="bi bi-award-fill me-1"></i>
+          Los alumnos de <strong>alto rendimiento (1 por grupo)</strong> y aquellos con <strong>asignación manual/directa</strong>
+          quedan <strong>exentos</strong> de las actividades mensuales de limpieza y mantenimiento como recompensa por su desempeño y cumplimiento con la Academia de Mantenimiento Industrial.
+        </div>
+
         <form @submit.prevent="agregarExcepcion" class="row g-3 align-items-end mb-4">
           <div class="col-12 col-md-3">
             <label class="form-label fw-bold">Buscar alumno con casillero actual (opcional)</label>
@@ -32,6 +38,7 @@
           <div class="col-8 col-md-2">
             <label class="form-label fw-bold">Motivo *</label>
             <select v-model="nuevaExcepcion.motivo" class="form-select" required>
+              <option value="Alto Rendimiento Académico">Alto Rendimiento (1 por grupo)</option>
               <option value="Chico/Chica UTXJ">Chico/Chica UTXJ (1 año / 3 cuat.)</option>
               <option value="Mejor Aprovechamiento Académico">Mejor Aprovechamiento (1 cuat.)</option>
               <option value="Cumplimiento de Servicio">Cumplimiento de Servicio (1 cuat.)</option>
@@ -118,7 +125,7 @@
 
           <div class="col-12 col-md-3">
             <label class="form-label fw-bold">Periodo Nuevo</label>
-            <select v-model="config.periodo" class="form-select">
+            <select v-model="config.periodo" class="form-select" @change="generarSorteoMantenimiento(false)">
               <option v-for="p in periodosDisponibles" :key="p" :value="p">{{ p }}</option>
             </select>
           </div>
@@ -129,8 +136,11 @@
           </div>
 
           <div class="col-6 col-md-2">
-            <label class="form-label fw-bold" title="Reservados para Chico/Chica UTXJ, Mejor Aprovechamiento y Servicio">
-              Apartados Directos
+            <label
+              class="form-label fw-bold"
+              title="Reservados para alumnos de Alto Rendimiento (1 por grupo) y asignaciones manuales"
+            >
+              Apartados Alto Rend.
             </label>
             <input
               v-model.number="config.lugares_apartados"
@@ -195,7 +205,7 @@
     </div>
 
     <!-- PASO 3: RESULTADOS (DESDE BD O VISTA PREVIA), EXPORTACIÓN Y CONFIRMACIÓN -->
-    <div v-if="resultadoSorteo" class="card shadow mb-5">
+    <div v-if="resultadoSorteo" class="card shadow mb-4">
       <div
         class="card-header text-white d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2"
         :class="esVistaPrevia ? 'bg-warning text-dark' : 'bg-success'"
@@ -231,13 +241,13 @@
           Esta es una <strong>vista previa</strong>. Para aplicar estos cambios a la base de datos presiona
           <strong>Confirmar y Aplicar</strong> e ingresa la contraseña de administrador.
           Los <strong>{{ resultadoSorteo.resumen.apartados ?? config.lugares_apartados }} casilleros apartados</strong>
-          quedarán libres (verdes) en el Dashboard para asignación manual.
+          quedarán libres (verdes) en el Dashboard para asignación manual de alumnos de alto rendimiento (exentos de mantenimiento).
         </div>
 
         <div v-else class="alert alert-success py-2">
           <i class="bi bi-database-check me-2"></i>
           Mostrando los <strong>{{ todosAsignados.length }} casilleros actualmente guardados en la base de datos</strong>.
-          Puedes descargar el <strong>PDF por Grupo</strong> o el <strong>CSV</strong> en cualquier momento sin volver a sortear.
+          Puedes descargar el <strong>PDF por Grupo</strong> (incluye el calendario de mantenimiento) o el <strong>CSV</strong> en cualquier momento.
         </div>
 
         <!-- Tarjetas de resumen -->
@@ -248,7 +258,7 @@
                 <h3 class="fw-bold text-warning mb-0">
                   {{ resultadoSorteo.resumen.apartados ?? 0 }}
                 </h3>
-                <small>{{ esVistaPrevia ? 'Apartados (Manual)' : 'Libres / Apartados' }}</small>
+                <small>{{ esVistaPrevia ? 'Apartados (Alto Rend.)' : 'Libres / Apartados' }}</small>
               </div>
             </div>
           </div>
@@ -256,7 +266,7 @@
             <div class="card border-info">
               <div class="card-body py-2">
                 <h3 class="fw-bold text-info mb-0">{{ resultadoSorteo.resumen.directas }}</h3>
-                <small>Excepciones / Directos</small>
+                <small>Directos (Exentos)</small>
               </div>
             </div>
           </div>
@@ -264,7 +274,7 @@
             <div class="card border-success">
               <div class="card-body py-2">
                 <h3 class="fw-bold text-success mb-0">{{ resultadoSorteo.resumen.sorteo }}</h3>
-                <small>Asignados por Sorteo</small>
+                <small>Sorteo (Act. Mensual)</small>
               </div>
             </div>
           </div>
@@ -317,6 +327,7 @@
                 <th>Grado</th>
                 <th>Grupo</th>
                 <th>Tipo</th>
+                <th>Actividades Mantenimiento</th>
                 <th>Motivo</th>
               </tr>
             </thead>
@@ -334,6 +345,14 @@
                     :class="item.tipo === 'Excepción' ? 'bg-warning text-dark' : 'bg-success'"
                   >
                     {{ item.tipo }}
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="badge"
+                    :class="item.tipo === 'Excepción' ? 'bg-info text-dark' : 'bg-secondary'"
+                  >
+                    {{ item.tipo === 'Excepción' ? 'Exento (Alto Rend. / Manual)' : 'Participa (Último viernes)' }}
                   </span>
                 </td>
                 <td><small>{{ item.motivo }}</small></td>
@@ -362,6 +381,107 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- PASO 4: SORTEO EQUITATIVO DE ÁREAS DE LIMPIEZA Y MANTENIMIENTO POR MES -->
+    <div v-if="resultadoSorteo" class="card shadow mb-5 border-info">
+      <div class="card-header bg-info text-dark d-flex flex-column flex-lg-row justify-content-between align-items-center gap-2">
+        <h5 class="mb-0 fw-bold">
+          <i class="bi bi-calendar2-check-fill me-2"></i>
+          4. Sorteo Equitativo de Limpieza y Mantenimiento (Último Viernes de cada Mes)
+        </h5>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-dark btn-sm fw-bold"
+            @click="generarSorteoMantenimiento(true)"
+          >
+            <i class="bi bi-shuffle me-1"></i>Sortear / Re-Sortear Áreas
+          </button>
+          <button
+            v-if="calendarioMantenimiento.length"
+            type="button"
+            class="btn btn-light btn-sm fw-bold"
+            @click="exportarMantenimientoCSV"
+          >
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar Rol CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="alert alert-light border mb-3 small">
+          <strong>Actividades obligatorias (último viernes de cada mes):</strong>
+          Limpieza de salón o laboratorio (<strong>paredes, ventanas y pisos</strong>),
+          <strong>lijado y barnizado</strong>, así como la <strong>verificación de butacas</strong> contenidas en el área asignada.
+          <br />
+          <strong>¿Quiénes participan?</strong> Exclusivamente los estudiantes asignados por <strong>sorteo aleatorio</strong> (por grupo).
+          Los estudiantes de <strong>alto rendimiento (1 por grupo)</strong> y con <strong>asignación manual</strong> quedan <strong>exentos</strong>.
+          Además, todos los demás estudiantes participarán en las actividades de la Academia conforme se requieran.
+          <br />
+          <strong>Vigilancia y apoyo:</strong> Las actividades serán supervisadas por el <strong>tutor de cada grupo</strong> para garantizar su correcta ejecución,
+          así como por los 4 laboratoristas del área: <strong>Guadalupe Castro, Monserrat, Belén y Charly</strong>.
+        </div>
+
+        <!-- Áreas participantes -->
+        <div class="mb-3">
+          <small class="fw-bold text-muted d-block mb-1">
+            Áreas incluidas en el sorteo ({{ AREAS_MANTENIMIENTO.length }} áreas):
+          </small>
+          <div class="d-flex flex-wrap gap-1">
+            <span
+              v-for="area in AREAS_MANTENIMIENTO"
+              :key="area"
+              class="badge bg-light text-dark border"
+            >
+              {{ area }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabla de rol equitativo por mes -->
+        <div v-if="calendarioMantenimiento.length" class="table-responsive">
+          <table class="table table-sm table-bordered table-hover align-middle mb-0">
+            <thead class="table-dark text-center">
+              <tr>
+                <th class="text-start">Grupo</th>
+                <th>Participan (Sorteo)</th>
+                <th>Exentos (Directo)</th>
+                <th v-for="mes in ultimosViernesPeriodo" :key="mes.etiqueta">
+                  {{ mes.mesNombre }}<br />
+                  <small class="fw-normal text-warning">{{ mes.fechaCorta }}</small>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="fila in calendarioMantenimiento" :key="fila.clave">
+                <td>
+                  <strong>{{ fila.clave }}</strong>
+                  <div class="text-muted" style="font-size: 0.78rem;">{{ fila.carrera }}</div>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-success">{{ fila.totalParticipantes }}</span>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-warning text-dark">{{ fila.totalExentos }}</span>
+                </td>
+                <td
+                  v-for="(area, idx) in fila.areasPorMes"
+                  :key="idx"
+                  class="text-center small"
+                >
+                  <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle text-wrap">
+                    {{ area }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-else class="text-muted mb-0">
+          No hay grupos con alumnos asignados por sorteo aleatorio para generar el rol de mantenimiento.
+        </p>
       </div>
     </div>
 
@@ -427,12 +547,31 @@ const router = useRouter()
 const BASE_URL = 'https://back-end-casilleros.onrender.com'
 const PASSWORD_AUTORIZACION = '307112815'
 
+// 14 áreas oficiales para el sorteo equitativo de limpieza y mantenimiento
+const AREAS_MANTENIMIENTO = [
+  'Laboratorio de Automatización',
+  'Laboratorio de Eléctrica',
+  'Laboratorio de Electrónica',
+  'Laboratorio de Ciencias Básicas',
+  'Laboratorio de Manufactura y Metrología',
+  'Aula 106',
+  'Aula 107',
+  'Aula 108',
+  'Aula 109',
+  'Aula 110',
+  'Aula 111',
+  'Aula 406',
+  'Aula 407',
+  'Aula 408'
+]
+
 const assignmentsActuales = ref([])
 const excepciones = ref([])
 const participantes = ref([])
 const resumenCSV = ref(null)
 const resultadoSorteo = ref(null)
 const esVistaPrevia = ref(false)
+const calendarioMantenimiento = ref([])
 
 const cargando = ref(false)
 const aplicando = ref(false)
@@ -455,14 +594,14 @@ const periodosDisponibles = [
 const config = ref({
   periodo: periodosDisponibles[3], // Enero - Abril 2027 por defecto
   total_casilleros: 170,
-  lugares_apartados: 10,           // 10 lugares apartados directos (#1 al #10)
+  lugares_apartados: 20,           // 20 lugares apartados directos (#1 al #20) para Alto Rendimiento
   en_uso: ''                       // Empiezan sin reclamar (rojo)
 })
 
 const nuevaExcepcion = ref({
   matricula: '',
   alumno: '',
-  motivo: 'Chico/Chica UTXJ',
+  motivo: 'Alto Rendimiento Académico',
   numero_casillero_fijo: null
 })
 
@@ -510,6 +649,140 @@ const esperaFiltrados = computed(() => {
   )
 })
 
+// Calcula el último viernes de cada uno de los 4 meses del periodo seleccionado
+const ultimosViernesPeriodo = computed(() => {
+  const texto = (config.value.periodo || '').toLowerCase()
+  const matchAnio = texto.match(/\d{4}/)
+  const anio = matchAnio ? Number(matchAnio[0]) : new Date().getFullYear()
+
+  let mesesIdx = [0, 1, 2, 3] // Enero - Abril
+  if (texto.includes('mayo')) mesesIdx = [4, 5, 6, 7]
+  else if (texto.includes('septiembre')) mesesIdx = [8, 9, 10, 11]
+
+  const nombresMes = [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+  ]
+
+  return mesesIdx.map(m => {
+    const ultimoDia = new Date(anio, m + 1, 0)
+    const diaSemana = ultimoDia.getDay() // 5 = Viernes
+    const diff = diaSemana >= 5 ? diaSemana - 5 : diaSemana + 2
+    ultimoDia.setDate(ultimoDia.getDate() - diff)
+
+    const dia = String(ultimoDia.getDate()).padStart(2, '0')
+    const mesNombre = nombresMes[m]
+    return {
+      mesNombre,
+      fechaCorta: `Vie ${dia} ${mesNombre.slice(0, 3)} ${anio}`,
+      etiqueta: `${mesNombre} (${dia}/${String(m + 1).padStart(2, '0')}/${anio})`
+    }
+  })
+})
+
+function barajar(lista) {
+  const copia = [...lista]
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copia[i], copia[j]] = [copia[j], copia[i]]
+  }
+  return copia
+}
+
+function abreviarCarrera(carrera) {
+  const c = (carrera || '').toLowerCase()
+  if (c.includes('ingenier')) return 'IMI'
+  if (c.includes('petrolero')) return 'MP'
+  if (c.includes('soldadura')) return 'MS'
+  if (c.includes('industrial')) return 'MI'
+  return carrera || 'MI'
+}
+
+// Genera el sorteo equitativo de áreas por grupo para los 4 últimos viernes del cuatrimestre
+function generarSorteoMantenimiento(mostrarNotificacion = true) {
+  if (!resultadoSorteo.value || !todosAsignados.value.length) {
+    calendarioMantenimiento.value = []
+    return
+  }
+
+  // Agrupar todos los alumnos asignados para distinguir participantes (Sorteo) vs Exentos (Directo/Excepción)
+  const gruposMap = new Map()
+  for (const item of todosAsignados.value) {
+    const sigla = abreviarCarrera(item.carrera)
+    const clave = `${item.cuatrimestre}°${item.grupo} ${sigla}`
+    if (!gruposMap.has(clave)) {
+      gruposMap.set(clave, {
+        clave,
+        grado: Number(item.cuatrimestre),
+        grupo: item.grupo,
+        sigla,
+        carrera: item.carrera || 'Mantenimiento Industrial',
+        totalParticipantes: 0,
+        totalExentos: 0,
+        areasPorMes: []
+      })
+    }
+    const g = gruposMap.get(clave)
+    if (item.tipo === 'Excepción') g.totalExentos++
+    else g.totalParticipantes++
+  }
+
+  // Solo participan en mantenimiento los grupos que tienen al menos 1 alumno de sorteo aleatorio
+  const gruposParticipantes = Array.from(gruposMap.values()).filter(g => g.totalParticipantes > 0)
+
+  if (!gruposParticipantes.length) {
+    calendarioMantenimiento.value = []
+    return
+  }
+
+  // Distribución equitativa:
+  // 1) Ningún grupo repite área en los 4 meses.
+  // 2) Se priorizan las áreas con menos usos acumulados para cubrir las 14 áreas de forma balanceada.
+  const usoGlobalArea = Object.fromEntries(AREAS_MANTENIMIENTO.map(a => [a, 0]))
+  const historialPorGrupo = Object.fromEntries(gruposParticipantes.map(g => [g.clave, new Set()]))
+  const ordenBase = barajar(gruposParticipantes)
+  const totalMeses = ultimosViernesPeriodo.value.length
+
+  for (let m = 0; m < totalMeses; m++) {
+    const areasUsadasEnMes = new Set()
+    // Rotación circular del orden de grupos cada mes para mayor equidad
+    const rotacion = ordenBase.map((_, idx) => ordenBase[(idx + m) % ordenBase.length])
+
+    for (const g of rotacion) {
+      let candidatas = AREAS_MANTENIMIENTO.filter(
+        a => !areasUsadasEnMes.has(a) && !historialPorGrupo[g.clave].has(a)
+      )
+      if (!candidatas.length) {
+        candidatas = AREAS_MANTENIMIENTO.filter(a => !historialPorGrupo[g.clave].has(a))
+      }
+      if (!candidatas.length) {
+        candidatas = [...AREAS_MANTENIMIENTO]
+      }
+
+      // Ordenar por menor uso global y desempatar aleatoriamente
+      const barajadas = barajar(candidatas)
+      barajadas.sort((a, b) => usoGlobalArea[a] - usoGlobalArea[b])
+
+      const elegida = barajadas[0]
+      areasUsadasEnMes.add(elegida)
+      historialPorGrupo[g.clave].add(elegida)
+      usoGlobalArea[elegida]++
+      g.areasPorMes.push(elegida)
+    }
+  }
+
+  // Ordenar visualmente por grado, sigla y grupo
+  calendarioMantenimiento.value = gruposParticipantes.sort((a, b) => {
+    if (a.grado !== b.grado) return a.grado - b.grado
+    if (a.sigla !== b.sigla) return a.sigla.localeCompare(b.sigla)
+    return a.grupo.localeCompare(b.grupo)
+  })
+
+  if (mostrarNotificacion) {
+    toast.success('Sorteo equitativo de áreas de limpieza y mantenimiento generado.')
+  }
+}
+
 async function cargarDatosIniciales() {
   try {
     const [resAsig, resExc] = await Promise.all([
@@ -531,6 +804,7 @@ async function cargarDatosIniciales() {
 function cargarListadoDesdeBD(mostrarNotificacion = true) {
   if (!assignmentsActuales.value.length) {
     resultadoSorteo.value = null
+    calendarioMantenimiento.value = []
     esVistaPrevia.value = false
     return
   }
@@ -540,7 +814,10 @@ function cargarListadoDesdeBD(mostrarNotificacion = true) {
 
   for (const a of assignmentsActuales.value) {
     const notas = a.notas || ''
-    const esExcepcion = notas.toLowerCase().includes('excepción')
+    const esExcepcion =
+      notas.toLowerCase().includes('excepción') ||
+      notas.toLowerCase().includes('alto rendimiento') ||
+      notas.toLowerCase().includes('manual')
     let carrera = 'Mantenimiento Industrial'
 
     if (notas.includes(' - ')) {
@@ -589,6 +866,7 @@ function cargarListadoDesdeBD(mostrarNotificacion = true) {
 
   esVistaPrevia.value = false
   tabActiva.value = 'asignados'
+  generarSorteoMantenimiento(false)
 
   if (mostrarNotificacion) {
     toast.success(`Listado cargado desde la base de datos (${ocupados} asignados).`)
@@ -612,7 +890,7 @@ async function agregarExcepcion() {
     nuevaExcepcion.value = {
       matricula: '',
       alumno: '',
-      motivo: 'Chico/Chica UTXJ',
+      motivo: 'Alto Rendimiento Académico',
       numero_casillero_fijo: null
     }
     await cargarDatosIniciales()
@@ -665,7 +943,8 @@ async function simularSorteo() {
     resultadoSorteo.value = res.data
     esVistaPrevia.value = true
     tabActiva.value = 'asignados'
-    toast.info('Vista previa del sorteo generada')
+    generarSorteoMantenimiento(false)
+    toast.info('Vista previa del sorteo y rol de mantenimiento generados')
   } catch (err) {
     toast.error(err.response?.data?.message || 'Error al ejecutar sorteo')
   } finally {
@@ -724,6 +1003,7 @@ function exportarResultadosCSV() {
     'Grado',
     'Grupo',
     'Tipo Asignacion',
+    'Actividades Mantenimiento',
     'Motivo',
     'Periodo'
   ]
@@ -736,6 +1016,7 @@ function exportarResultadosCSV() {
     i.cuatrimestre,
     i.grupo,
     `"${i.tipo}"`,
+    `"${i.tipo === 'Excepción' ? 'Exento (Alto Rendimiento / Manual)' : 'Participa (Ultimo viernes de cada mes)'}"`,
     `"${i.motivo}"`,
     `"${config.value.periodo}"`
   ])
@@ -750,19 +1031,43 @@ function exportarResultadosCSV() {
   URL.revokeObjectURL(url)
 }
 
-function abreviarCarrera(carrera) {
-  const c = (carrera || '').toLowerCase()
-  if (c.includes('ingenier')) return 'IMI'
-  if (c.includes('petrolero')) return 'MP'
-  if (c.includes('soldadura')) return 'MS'
-  if (c.includes('industrial')) return 'MI'
-  return carrera || 'MI'
+function exportarMantenimientoCSV() {
+  if (!calendarioMantenimiento.value.length) return
+
+  const headers = [
+    'Grupo',
+    'Carrera',
+    'Alumnos Participantes (Sorteo)',
+    'Alumnos Exentos (Alto Rendimiento / Manual)',
+    ...ultimosViernesPeriodo.value.map(m => `${m.mesNombre} (${m.fechaCorta})`)
+  ]
+
+  const filas = calendarioMantenimiento.value.map(f => [
+    `"${f.clave}"`,
+    `"${f.carrera}"`,
+    f.totalParticipantes,
+    f.totalExentos,
+    ...f.areasPorMes.map(a => `"${a}"`)
+  ])
+
+  const csvContenido = '\uFEFF' + [headers.join(','), ...filas.map(f => f.join(','))].join('\n')
+  const blob = new Blob([csvContenido], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `Rol_Limpieza_Mantenimiento_${config.value.periodo.replace(/\s+/g, '_')}.csv`
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 function exportarListadoPDF() {
   if (!todosAsignados.value.length) {
     toast.warning('No hay casilleros asignados para generar el PDF.')
     return
+  }
+
+  if (!calendarioMantenimiento.value.length) {
+    generarSorteoMantenimiento(false)
   }
 
   // Agrupar beneficiados por Grado + Grupo + Carrera
@@ -800,6 +1105,50 @@ function exportarListadoPDF() {
     year: 'numeric'
   })
 
+  // Bloque HTML del calendario equitativo de mantenimiento
+  const encabezadosMesesHTML = ultimosViernesPeriodo.value
+    .map(m => `<th>${m.mesNombre}<br /><span style="font-weight:400;font-size:8.5px;">${m.fechaCorta}</span></th>`)
+    .join('')
+
+  const filasMantenimientoHTML = calendarioMantenimiento.value
+    .map(
+      f => `
+      <tr>
+        <td><strong>${f.clave}</strong></td>
+        <td style="text-align:center;">${f.totalParticipantes}</td>
+        ${f.areasPorMes.map(a => `<td>${a}</td>`).join('')}
+      </tr>`
+    )
+    .join('')
+
+  const bloqueMantenimientoHTML = calendarioMantenimiento.value.length
+    ? `
+      <section class="mantenimiento-box">
+        <h2 class="reglamento-title">Rol Equitativo de Limpieza y Mantenimiento (Último Viernes de cada Mes)</h2>
+        <p class="mant-desc">
+          <strong>Actividades a realizar:</strong> Limpieza de salón o laboratorio (<strong>paredes, ventanas y pisos</strong>),
+          <strong>lijado y barnizado</strong>, así como la <strong>verificación de butacas</strong> contenidas en el área asignada.
+          Participan únicamente los estudiantes asignados por <strong>sorteo aleatorio</strong>; los alumnos de
+          <strong>alto rendimiento (1 por grupo)</strong> y con <strong>asignación manual</strong> están <strong>exentos</strong>.
+          <br />
+          <strong>Vigilancia y supervisión:</strong> Contarán con el apoyo y vigilancia del <strong>tutor de cada grupo</strong>
+          y de los 4 laboratoristas del área: <strong>Guadalupe Castro, Monserrat, Belén y Charly</strong>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th style="text-align:center;">Participan</th>
+              ${encabezadosMesesHTML}
+            </tr>
+          </thead>
+          <tbody>
+            ${filasMantenimientoHTML}
+          </tbody>
+        </table>
+      </section>`
+    : ''
+
   const bloquesGruposHTML = gruposOrdenados
     .map(g => {
       const filas = g.alumnos
@@ -812,7 +1161,7 @@ function exportarListadoPDF() {
             <td class="col-nombre">${al.alumno}</td>
             <td class="col-tipo">
               <span class="tag ${al.tipo === 'Excepción' ? 'tag-directo' : 'tag-sorteo'}">
-                ${al.tipo === 'Excepción' ? 'Directo' : 'Sorteo'}
+                ${al.tipo === 'Excepción' ? 'Directo (Exento)' : 'Sorteo (Act. Mensual)'}
               </span>
             </td>
           </tr>`
@@ -835,7 +1184,7 @@ function exportarListadoPDF() {
                 <th class="col-casillero">Casillero</th>
                 <th class="col-mat">Matrícula</th>
                 <th class="col-nombre">Nombre del Estudiante</th>
-                <th class="col-tipo">Asignación</th>
+                <th class="col-tipo">Asignación / Rol</th>
               </tr>
             </thead>
             <tbody>${filas}</tbody>
@@ -931,12 +1280,22 @@ function exportarListadoPDF() {
     .alerta-fecha strong {
       color: #b91c1c;
     }
-    .reglamento-box {
+    .reglamento-box, .mantenimiento-box {
       background: #f0fdfa;
       border: 1px solid #99f6e4;
       border-radius: 10px;
       padding: 12px 16px;
       margin-bottom: 16px;
+      page-break-inside: avoid;
+    }
+    .mantenimiento-box {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .mant-desc {
+      margin: 0 0 8px 0;
+      font-size: 10px;
+      color: #334155;
     }
     .reglamento-title {
       color: #005a54;
@@ -957,7 +1316,7 @@ function exportarListadoPDF() {
     }
     .reglamento-grid li {
       margin-bottom: 3px;
-      font-size: 10.2px;
+      font-size: 10px;
     }
     .resumen-strip {
       display: flex;
@@ -1020,7 +1379,7 @@ function exportarListadoPDF() {
     th {
       background: #e2f3f0;
       color: #0f3d39;
-      font-size: 9.5px;
+      font-size: 9.2px;
       text-transform: uppercase;
       padding: 5px 8px;
       text-align: left;
@@ -1029,15 +1388,15 @@ function exportarListadoPDF() {
     td {
       padding: 5px 8px;
       border-bottom: 1px solid #e2e8f0;
-      font-size: 10.5px;
+      font-size: 10px;
     }
     tbody tr:nth-child(even) {
       background: #f8fafc;
     }
-    .col-num { width: 32px; text-align: center; color: #64748b; }
-    .col-casillero { width: 78px; text-align: center; }
-    .col-mat { width: 82px; font-family: Consolas, monospace; font-weight: 600; }
-    .col-tipo { width: 74px; text-align: center; }
+    .col-num { width: 30px; text-align: center; color: #64748b; }
+    .col-casillero { width: 74px; text-align: center; }
+    .col-mat { width: 78px; font-family: Consolas, monospace; font-weight: 600; }
+    .col-tipo { width: 122px; text-align: center; }
     .badge-casillero {
       display: inline-block;
       background: #00695c;
@@ -1045,13 +1404,13 @@ function exportarListadoPDF() {
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 10.5px;
+      font-size: 10px;
     }
     .tag {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 10px;
-      font-size: 9px;
+      font-size: 8.8px;
       font-weight: 700;
     }
     .tag-sorteo { background: #dcfce7; color: #166534; }
@@ -1095,12 +1454,15 @@ function exportarListadoPDF() {
     <h2 class="reglamento-title">Condiciones y Reglamento Obligatorio de Uso</h2>
     <ul class="reglamento-grid">
       <li><strong>Candado obligatorio:</strong> Todo estudiante asignado deberá colocar su propio candado para resguardar sus pertenencias.</li>
-      <li><strong>Mantenimiento preventivo:</strong> Mantener el casillero limpio, ordenado y en óptimas condiciones físicas.</li>
-      <li><strong>Participación en la Academia:</strong> Participar en las actividades de la Academia y acudir al llamado cuando sea requerido.</li>
+      <li><strong>Mantenimiento preventivo del casillero:</strong> Mantener el casillero limpio, ordenado y en óptimas condiciones físicas.</li>
+      <li><strong>Limpieza y mantenimiento mensual (Último viernes de cada mes):</strong> Los grupos con alumnos asignados mediante <strong>sorteo aleatorio</strong> realizarán <strong>limpieza de salón (paredes, ventanas y pisos), lijado y barnizado, así como verificación de butacas</strong> en el área asignada por sorteo equitativo.</li>
+      <li><strong>Exención por Alto Rendimiento y Asignación Manual:</strong> Los alumnos de <strong>alto rendimiento (1 por grupo)</strong> y aquellos con <strong>asignación manual/directa</strong> quedan <strong>exentos</strong> de las actividades mensuales de limpieza y mantenimiento como recompensa por su desempeño y cumplimiento con la Academia de Mantenimiento Industrial.</li>
+      <li><strong>Vigilancia y apoyo en mantenimiento:</strong> Las actividades de limpieza y mantenimiento serán vigiladas y apoyadas por el <strong>tutor de cada grupo</strong> para su correcta realización, así como por los 4 laboratoristas del área: <strong>Guadalupe Castro, Monserrat, Belén y Charly</strong>.</li>
+      <li><strong>Participación en la Academia:</strong> Todos los demás estudiantes participarán en las actividades de la Academia de Mantenimiento Industrial conforme se requieran.</li>
       <li><strong>Uso compartido (máximo 3 personas):</strong> Se permite compartir el casillero con un máximo de <strong>3 estudiantes</strong>, exclusivamente de la División de Mantenimiento Industrial.</li>
       <li><strong>Uso exclusivo e intransferible:</strong> Uso exclusivo para estudiantes del área de Mantenimiento Industrial. Prohibido traspasarlo a terceros o permitir su uso a otras carreras.</li>
       <li><strong>Responsabilidad total:</strong> Durante toda la estancia, el titular es el único responsable del contenido y de las personas con quienes comparte el casillero.</li>
-      <li><strong>Corte de candado prohibido sin autorización:</strong> Está absolutamente prohibido cortar el candado sin autorización previa. Solo el <strong>titular</strong> puede solicitar el corte informando el motivo y deberá contar con un <strong>nuevo candado en mano</strong> para salvaguardar su contenido.</li>
+      <li><strong>Corte de candado prohibido sin autorización:</strong> Solo el <strong>titular</strong> puede solicitar el corte informando el motivo y deberá contar con un <strong>nuevo candado en mano</strong>.</li>
       <li><strong>Entrega al finalizar el cuatrimestre:</strong> Al término del cuatrimestre en curso, deberá desocuparse y entregarse el casillero para realizar la nueva asignación.</li>
     </ul>
   </div>
@@ -1116,9 +1478,11 @@ function exportarListadoPDF() {
     </div>
     <div class="stat-pill">
       <div class="num">${resultadoSorteo.value.resumen.apartados ?? config.value.lugares_apartados}</div>
-      <div class="lbl">Apartados Directos (UTXJ / Aprov. / Serv.)</div>
+      <div class="lbl">Apartados Alto Rendimiento (Exentos)</div>
     </div>
   </div>
+
+  ${bloqueMantenimientoHTML}
 
   ${bloquesGruposHTML}
 
@@ -1147,4 +1511,3 @@ function exportarListadoPDF() {
 
 onMounted(() => cargarDatosIniciales())
 </script>
-
