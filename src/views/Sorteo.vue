@@ -422,6 +422,8 @@
           <br />
           <strong>Vigilancia y apoyo:</strong> Las actividades serán supervisadas por el <strong>tutor de cada grupo</strong> para garantizar su correcta ejecución,
           así como por los 4 laboratoristas del área: <strong>Guadalupe Castro, Monserrat, Belén y Charly</strong>.
+          <br />
+          <strong>Declinación y baja voluntaria:</strong> Si el estudiante no está de acuerdo con las actividades, puede <strong>declinar la asignación</strong> del casillero. En caso de <strong>deserción voluntaria</strong>, deberá entregar el casillero.
         </div>
 
         <!-- Áreas participantes -->
@@ -1443,10 +1445,10 @@ function exportarListadoPDF() {
   </header>
 
   <div class="alerta-fecha">
-    <strong>FECHA LÍMITE PARA RECLAMAR TU CASILLERO: 15 DE ENERO DE 2027.</strong>
-    Para reclamarlo deberás acudir al <strong>Laboratorio de Automatización</strong> presentando tu
-    <strong>credencial escolar</strong>, <strong>fotografía de tu casillero asignado</strong> y actualizar tus datos
-    (<strong>Teléfono celular, Grupo y Tutor</strong>). De no reclamarlo antes de la fecha límite,
+    <strong>ALTA OBLIGATORIA DE CASILLERO — FECHA LÍMITE: 15 DE ENERO DE 2027.</strong>
+    Todos los alumnos con casillero asignado deberán acudir al <strong>Laboratorio de Automatización</strong> para dar de alta su asignación presentando:
+    <strong>credencial escolar en mano</strong>, <strong>candado</strong>, <strong>fotografía de su casillero asignado</strong> y actualización de datos
+    (<strong>Teléfono celular, Grupo y Tutor</strong>). De no realizar el alta antes de la fecha límite,
     <strong>la asignación será anulada automáticamente</strong> y se otorgará a otro estudiante.
   </div>
 
@@ -1459,6 +1461,8 @@ function exportarListadoPDF() {
       <li><strong>Exención por Alto Rendimiento y Asignación Manual:</strong> Los alumnos de <strong>alto rendimiento (1 por grupo)</strong> y aquellos con <strong>asignación manual/directa</strong> quedan <strong>exentos</strong> de las actividades mensuales de limpieza y mantenimiento como recompensa por su desempeño y cumplimiento con la Academia de Mantenimiento Industrial.</li>
       <li><strong>Vigilancia y apoyo en mantenimiento:</strong> Las actividades de limpieza y mantenimiento serán vigiladas y apoyadas por el <strong>tutor de cada grupo</strong> para su correcta realización, así como por los 4 laboratoristas del área: <strong>Guadalupe Castro, Monserrat, Belén y Charly</strong>.</li>
       <li><strong>Participación en la Academia:</strong> Todos los demás estudiantes participarán en las actividades de la Academia de Mantenimiento Industrial conforme se requieran.</li>
+      <li><strong>Declinación de asignación:</strong> Si el estudiante no está de acuerdo con la realización de las actividades de limpieza y mantenimiento, puede declinar la asignación del casillero para que sea reasignado a otro alumno.</li>
+      <li><strong>Deserción voluntaria:</strong> En caso de deserción voluntaria (baja), el estudiante deberá desocupar y entregar el casillero de manera inmediata en el Laboratorio de Automatización.</li>
       <li><strong>Uso compartido (máximo 3 personas):</strong> Se permite compartir el casillero con un máximo de <strong>3 estudiantes</strong>, exclusivamente de la División de Mantenimiento Industrial.</li>
       <li><strong>Uso exclusivo e intransferible:</strong> Uso exclusivo para estudiantes del área de Mantenimiento Industrial. Prohibido traspasarlo a terceros o permitir su uso a otras carreras.</li>
       <li><strong>Responsabilidad total:</strong> Durante toda la estancia, el titular es el único responsable del contenido y de las personas con quienes comparte el casillero.</li>
