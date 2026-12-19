@@ -1746,6 +1746,7 @@ function exportarListadoPDF() {
       <li><strong>Responsabilidad total:</strong> Durante toda la estancia, el titular es el único responsable del contenido y de las personas con quienes comparte el casillero.</li>
       <li><strong>Corte de candado prohibido sin autorización:</strong> Solo el <strong>titular</strong> puede solicitar el corte informando el motivo y deberá contar con un <strong>nuevo candado en mano</strong>.</li>
       <li><strong>Entrega al finalizar el cuatrimestre:</strong> Al término del cuatrimestre en curso, deberá desocuparse y entregarse el casillero para realizar la nueva asignación.</li>
+      <li><strong>Asignación totalmente gratuita (sin costo):</strong> El uso del casillero <strong>no tiene ningún costo económico</strong> ni cuota de recuperación; sin embargo, como compromiso de uso, cada estudiante es responsable de dar <strong>mantenimiento preventivo y cuidado</strong> a su casillero asignado para conservarlo limpio, ordenado y en óptimas condiciones físicas.</li>
     </ul>
   </div>
 
