@@ -6,9 +6,21 @@
 
     <!-- PASO 1: EXCEPCIONES (RENOVACIÓN / ASIGNACIÓN DIRECTA / ALTO RENDIMIENTO) -->
     <div class="card shadow mb-4">
-      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <div class="card-header bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
         <h5 class="mb-0">1. Excepciones y Alto Rendimiento (Asignación directa — Exentos de mantenimiento)</h5>
-        <span class="badge bg-warning text-dark">{{ excepcionesActivas.length }} activas</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-warning text-dark">{{ excepcionesActivas.length }} activas</span>
+          <button
+            v-if="excepciones.length"
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            :disabled="borrandoTodas"
+            @click="eliminarTodasExcepciones"
+          >
+            <i class="bi bi-trash3-fill me-1"></i>
+            {{ borrandoTodas ? 'Borrando...' : 'Borrar todas' }}
+          </button>
+        </div>
       </div>
       <div class="card-body">
         <div class="alert alert-info py-2 mb-3 small">
@@ -689,6 +701,7 @@ const calendarioMantenimiento = ref([])
 
 const cargando = ref(false)
 const aplicando = ref(false)
+const borrandoTodas = ref(false)
 const tabActiva = ref('asignados')
 const filtroTabla = ref('')
 
@@ -1128,6 +1141,36 @@ async function eliminarExcepcion(id) {
     await cargarDatosIniciales()
   } catch (err) {
     toast.error('Error al eliminar excepción')
+  }
+}
+
+async function eliminarTodasExcepciones() {
+  if (!excepciones.value.length) return
+  if (!confirm(`¿Seguro que deseas eliminar las ${excepciones.value.length} excepciones registradas?`)) return
+
+  borrandoTodas.value = true
+  let eliminadas = 0
+  let errores = 0
+
+  try {
+    for (const exc of excepciones.value) {
+      try {
+        await axios.delete(`${BASE_URL}/sorteo/excepciones/${exc.id}`)
+        eliminadas++
+      } catch (err) {
+        errores++
+      }
+    }
+
+    if (eliminadas > 0) {
+      toast.success(`Se eliminaron ${eliminadas} excepción(es).`)
+      await cargarDatosIniciales()
+    }
+    if (errores > 0) {
+      toast.warning(`${errores} excepción(es) no se pudieron eliminar.`)
+    }
+  } finally {
+    borrandoTodas.value = false
   }
 }
 
@@ -1734,4 +1777,5 @@ function exportarListadoPDF() {
 
 onMounted(() => cargarDatosIniciales())
 </script>
+
 
