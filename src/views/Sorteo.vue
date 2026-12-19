@@ -460,7 +460,7 @@
                 <td><strong>#{{ item.numero_casillero }}</strong></td>
                 <td>{{ item.matricula }}</td>
                 <td>{{ item.alumno }}</td>
-                <td><small>{{ item.carrera }}</small></td>
+                <td><small>{{ normalizarCarrera(item.carrera, item.cuatrimestre) }}</small></td>
                 <td>{{ item.cuatrimestre }}°</td>
                 <td>{{ item.grupo }}</td>
                 <td>
@@ -498,7 +498,7 @@
               <tr v-for="item in esperaFiltrados" :key="item.matricula">
                 <td>{{ item.matricula }}</td>
                 <td>{{ item.alumno }}</td>
-                <td><small>{{ item.carrera }}</small></td>
+                <td><small>{{ normalizarCarrera(item.carrera, item.cuatrimestre) }}</small></td>
                 <td>{{ item.cuatrimestre }}°</td>
                 <td>{{ item.grupo }}</td>
               </tr>
@@ -792,15 +792,16 @@ const vistaPreviaMasiva = computed(() => {
       }
     }
 
+    const cuatrimestre = encontrado.cuatrimestre || encontrado.grado || ''
     const casilleroAsignado =
       !yaExiste && asignarCasilleroSecuencial.value ? contadorCasillero++ : null
 
     return {
       matricula: mat,
       alumno: encontrado.alumno || encontrado.nombre || '',
-      cuatrimestre: encontrado.cuatrimestre || encontrado.grado || '',
+      cuatrimestre,
       grupo: encontrado.grupo || '',
-      carrera: encontrado.carrera || '',
+      carrera: normalizarCarrera(encontrado.carrera, cuatrimestre),
       numero_casillero_fijo: casilleroAsignado,
       estado: yaExiste ? 'duplicado' : 'listo'
     }
@@ -923,13 +924,19 @@ function barajar(lista) {
   return copia
 }
 
-function abreviarCarrera(carrera) {
+function abreviarCarrera(carrera, cuatrimestre = 0) {
+  if (Number(cuatrimestre) >= 6) return 'IMI'
   const c = (carrera || '').toLowerCase()
-  if (c.includes('ingenier')) return 'IMI'
+  if (c.includes('ingenier') || c === 'imi') return 'IMI'
   if (c.includes('petrolero')) return 'MP'
   if (c.includes('soldadura')) return 'MS'
   if (c.includes('industrial')) return 'MI'
   return carrera || 'MI'
+}
+
+function normalizarCarrera(carrera, cuatrimestre = 0) {
+  if (Number(cuatrimestre) >= 6) return 'Ingeniería en Mantenimiento Industrial'
+  return carrera || 'T.S.U. en Mantenimiento Industrial'
 }
 
 // Genera el sorteo equitativo de áreas por grupo para los 4 últimos viernes del cuatrimestre
@@ -942,7 +949,7 @@ function generarSorteoMantenimiento(mostrarNotificacion = true) {
   // Agrupar todos los alumnos asignados para distinguir participantes (Sorteo) vs Exentos (Directo/Excepción)
   const gruposMap = new Map()
   for (const item of todosAsignados.value) {
-    const sigla = abreviarCarrera(item.carrera)
+    const sigla = abreviarCarrera(item.carrera, item.cuatrimestre)
     const clave = `${item.cuatrimestre}°${item.grupo} ${sigla}`
     if (!gruposMap.has(clave)) {
       gruposMap.set(clave, {
@@ -950,7 +957,7 @@ function generarSorteoMantenimiento(mostrarNotificacion = true) {
         grado: Number(item.cuatrimestre),
         grupo: item.grupo,
         sigla,
-        carrera: item.carrera || 'Mantenimiento Industrial',
+        carrera: normalizarCarrera(item.carrera, item.cuatrimestre),
         totalParticipantes: 0,
         totalExentos: 0,
         areasPorMes: []
@@ -1061,7 +1068,7 @@ function cargarListadoDesdeBD(mostrarNotificacion = true) {
     const registro = {
       matricula: a.matricula,
       alumno: a.alumno,
-      carrera,
+      carrera: normalizarCarrera(carrera, a.cuatrimestre),
       cuatrimestre: a.cuatrimestre,
       grupo: a.grupo,
       numero_casillero: a.numero_casillero,
@@ -1276,7 +1283,7 @@ function exportarResultadosCSV() {
     i.numero_casillero,
     i.matricula,
     `"${(i.alumno || '').replace(/"/g, '""')}"`,
-    `"${(i.carrera || '').replace(/"/g, '""')}"`,
+    `"${normalizarCarrera(i.carrera, i.cuatrimestre).replace(/"/g, '""')}"`,
     i.cuatrimestre,
     i.grupo,
     `"${i.tipo}"`,
@@ -1334,10 +1341,10 @@ function exportarListadoPDF() {
     generarSorteoMantenimiento(false)
   }
 
-  // Agrupar beneficiados por Grado + Grupo + Carrera
+  // Agrupar beneficiados por Grado + Grupo + Carrera (6° en adelante unificado en IMI)
   const gruposMap = new Map()
   for (const item of todosAsignados.value) {
-    const sigla = abreviarCarrera(item.carrera)
+    const sigla = abreviarCarrera(item.carrera, item.cuatrimestre)
     const clave = `${item.cuatrimestre}°${item.grupo} ${sigla}`
     if (!gruposMap.has(clave)) {
       gruposMap.set(clave, {
@@ -1345,7 +1352,7 @@ function exportarListadoPDF() {
         grado: Number(item.cuatrimestre),
         grupo: item.grupo,
         sigla,
-        carrera: item.carrera || 'Mantenimiento Industrial',
+        carrera: normalizarCarrera(item.carrera, item.cuatrimestre),
         alumnos: []
       })
     }
