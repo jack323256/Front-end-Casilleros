@@ -1055,12 +1055,18 @@ function cargarListadoDesdeBD(mostrarNotificacion = true) {
 
   for (const a of assignmentsActuales.value) {
     const notas = a.notas || ''
+    const notasLower = notas.toLowerCase()
     const esExcepcion =
-      notas.toLowerCase().includes('excepción') ||
-      notas.toLowerCase().includes('alto rendimiento') ||
-      notas.toLowerCase().includes('manual')
-    let carrera = 'Mantenimiento Industrial'
+      notasLower.includes('excepción') ||
+      notasLower.includes('excepcion') ||
+      notasLower.includes('alto rendimiento') ||
+      notasLower.includes('chico') ||
+      notasLower.includes('chica') ||
+      notasLower.includes('aprovechamiento') ||
+      notasLower.includes('directa') ||
+      notasLower.includes('manual')
 
+    let carrera = 'Mantenimiento Industrial'
     if (notas.includes(' - ')) {
       carrera = notas.split(' - ').slice(1).join(' - ').trim() || carrera
     }
@@ -1368,6 +1374,9 @@ function exportarListadoPDF() {
   gruposOrdenados.forEach(g => {
     g.alumnos.sort((a, b) => a.alumno.localeCompare(b.alumno))
   })
+
+  const totalExentosPDF = todosAsignados.value.filter(a => a.tipo === 'Excepción').length
+  const totalSorteoPDF = todosAsignados.value.length - totalExentosPDF
 
   const logoUrl = `${window.location.origin}/logos/Somos_Mantenimiento.png`
   const fechaGeneracion = new Date().toLocaleDateString('es-MX', {
@@ -1750,8 +1759,12 @@ function exportarListadoPDF() {
       <div class="lbl">Grupos Beneficiados</div>
     </div>
     <div class="stat-pill">
-      <div class="num">${resultadoSorteo.value.resumen.apartados ?? config.value.lugares_apartados}</div>
-      <div class="lbl">Apartados Alto Rendimiento (Exentos)</div>
+      <div class="num">${totalExentosPDF}</div>
+      <div class="lbl">Alto Rendimiento / Directos (Exentos)</div>
+    </div>
+    <div class="stat-pill">
+      <div class="num">${totalSorteoPDF}</div>
+      <div class="lbl">Asignados por Sorteo</div>
     </div>
   </div>
 
@@ -1784,5 +1797,3 @@ function exportarListadoPDF() {
 
 onMounted(() => cargarDatosIniciales())
 </script>
-
-
