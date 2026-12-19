@@ -17,6 +17,7 @@
           quedan <strong>exentos</strong> de las actividades mensuales de limpieza y mantenimiento como recompensa por su desempeño y cumplimiento con la Academia de Mantenimiento Industrial.
         </div>
 
+        <!-- Registro individual -->
         <form @submit.prevent="agregarExcepcion" class="row g-3 align-items-end mb-4">
           <div class="col-12 col-md-3">
             <label class="form-label fw-bold">Buscar alumno con casillero actual (opcional)</label>
@@ -61,6 +62,117 @@
             </button>
           </div>
         </form>
+
+        <!-- CARGA MASIVA POR MATRÍCULA (ALTO RENDIMIENTO) -->
+        <div class="border rounded p-3 mb-4 bg-light">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-2">
+            <h6 class="mb-0 fw-bold text-primary">
+              <i class="bi bi-people-fill me-1"></i>Carga Masiva por Matrícula (Detección automática de Nombre y Grupo)
+            </h6>
+            <span v-if="!participantes.length" class="badge bg-warning text-dark">
+              Tip: Carga primero el CSV en el Paso 2 para detectar todos los grupos
+            </span>
+          </div>
+
+          <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-bold mb-1">Matrículas (una por línea o separadas por coma)</label>
+              <textarea
+                v-model="textoExcepcionesMasivas"
+                class="form-control form-control-sm"
+                rows="3"
+                placeholder="Pega aquí las matrículas, ej:&#10;260196&#10;260408&#10;260515"
+              ></textarea>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-bold mb-1">Motivo para todos</label>
+              <select v-model="motivoMasivo" class="form-select form-select-sm">
+                <option value="Alto Rendimiento Académico">Alto Rendimiento (1 por grupo)</option>
+                <option value="Mejor Aprovechamiento Académico">Mejor Aprovechamiento (1 cuat.)</option>
+                <option value="Chico/Chica UTXJ">Chico/Chica UTXJ (1 año / 3 cuat.)</option>
+                <option value="Cumplimiento de Servicio">Cumplimiento de Servicio (1 cuat.)</option>
+              </select>
+            </div>
+
+            <div class="col-6 col-md-2">
+              <div class="form-check mb-1">
+                <input
+                  id="chkCasilleroAuto"
+                  v-model="asignarCasilleroSecuencial"
+                  type="checkbox"
+                  class="form-check-input"
+                />
+                <label for="chkCasilleroAuto" class="form-check-label small fw-bold">
+                  Casillero fijo desde:
+                </label>
+              </div>
+              <input
+                v-model.number="casilleroInicioMasivo"
+                type="number"
+                min="1"
+                :max="config.total_casilleros"
+                class="form-control form-control-sm"
+                :disabled="!asignarCasilleroSecuencial"
+                placeholder="Ej. 1"
+              />
+            </div>
+
+            <div class="col-6 col-md-2 d-grid">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm fw-bold"
+                :disabled="!listosParaAgregarMasivo.length || guardandoMasivo"
+                @click="agregarExcepcionesMasivas"
+              >
+                <i class="bi bi-cloud-upload me-1"></i>
+                {{ guardandoMasivo ? 'Guardando...' : `Agregar (${listosParaAgregarMasivo.length})` }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista previa de matrículas detectadas -->
+          <div v-if="vistaPreviaMasiva.length" class="mt-3">
+            <div class="d-flex flex-wrap gap-2 mb-2 small">
+              <span class="badge bg-success">Detectados listos: {{ listosParaAgregarMasivo.length }}</span>
+              <span v-if="yaRegistradosMasivo.length" class="badge bg-secondary">
+                Ya registrados: {{ yaRegistradosMasivo.length }}
+              </span>
+              <span v-if="noEncontradosMasivo.length" class="badge bg-danger">
+                No encontrados: {{ noEncontradosMasivo.length }}
+              </span>
+            </div>
+
+            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+              <table class="table table-sm table-bordered bg-white align-middle mb-0 small">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Alumno Detectado</th>
+                    <th>Grado y Grupo</th>
+                    <th>Carrera</th>
+                    <th>Casillero</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in vistaPreviaMasiva" :key="item.matricula">
+                    <td><code>{{ item.matricula }}</code></td>
+                    <td><strong>{{ item.alumno || '—' }}</strong></td>
+                    <td>{{ item.cuatrimestre ? `${item.cuatrimestre}° ${item.grupo}` : '—' }}</td>
+                    <td>{{ item.carrera || '—' }}</td>
+                    <td>{{ item.numero_casillero_fijo ? `#${item.numero_casillero_fijo}` : 'Auto' }}</td>
+                    <td>
+                      <span v-if="item.estado === 'listo'" class="badge bg-success">Listo</span>
+                      <span v-else-if="item.estado === 'duplicado'" class="badge bg-secondary">Ya existe</span>
+                      <span v-else class="badge bg-danger">No encontrado</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
         <div class="table-responsive" v-if="excepciones.length">
           <table class="table table-sm table-hover align-middle mb-0">
@@ -622,6 +734,113 @@ const matriculasBaja = computed(() => {
       .filter(Boolean)
   )]
 })
+
+// --- CARGA MASIVA DE EXCEPCIONES POR MATRÍCULA ---
+const textoExcepcionesMasivas = ref('')
+const motivoMasivo = ref('Alto Rendimiento Académico')
+const asignarCasilleroSecuencial = ref(false)
+const casilleroInicioMasivo = ref(1)
+const guardandoMasivo = ref(false)
+
+const matriculasMasivas = computed(() => {
+  if (!textoExcepcionesMasivas.value.trim()) return []
+  return [...new Set(
+    textoExcepcionesMasivas.value
+      .split(/[\s,;]+/)
+      .map(m => m.trim())
+      .filter(Boolean)
+  )]
+})
+
+const vistaPreviaMasiva = computed(() => {
+  const existentes = new Set(excepciones.value.map(e => String(e.matricula).trim()))
+  let contadorCasillero = Number(casilleroInicioMasivo.value) || 1
+
+  return matriculasMasivas.value.map(mat => {
+    // 1) Buscar primero en el CSV cargado (tiene grado/grupo actualizado)
+    const enCSV = participantes.value.find(p => String(p.matricula).trim() === mat)
+    // 2) Respaldo: buscar en casilleros actuales de la BD
+    const enBD = !enCSV
+      ? assignmentsActuales.value.find(a => String(a.matricula).trim() === mat)
+      : null
+
+    const encontrado = enCSV || enBD
+    const yaExiste = existentes.has(mat)
+
+    if (!encontrado) {
+      return {
+        matricula: mat,
+        alumno: '',
+        cuatrimestre: '',
+        grupo: '',
+        carrera: '',
+        numero_casillero_fijo: null,
+        estado: 'no_encontrado'
+      }
+    }
+
+    const casilleroAsignado =
+      !yaExiste && asignarCasilleroSecuencial.value ? contadorCasillero++ : null
+
+    return {
+      matricula: mat,
+      alumno: encontrado.alumno || encontrado.nombre || '',
+      cuatrimestre: encontrado.cuatrimestre || encontrado.grado || '',
+      grupo: encontrado.grupo || '',
+      carrera: encontrado.carrera || '',
+      numero_casillero_fijo: casilleroAsignado,
+      estado: yaExiste ? 'duplicado' : 'listo'
+    }
+  })
+})
+
+const listosParaAgregarMasivo = computed(() =>
+  vistaPreviaMasiva.value.filter(i => i.estado === 'listo')
+)
+
+const yaRegistradosMasivo = computed(() =>
+  vistaPreviaMasiva.value.filter(i => i.estado === 'duplicado')
+)
+
+const noEncontradosMasivo = computed(() =>
+  vistaPreviaMasiva.value.filter(i => i.estado === 'no_encontrado')
+)
+
+async function agregarExcepcionesMasivas() {
+  if (!listosParaAgregarMasivo.value.length) return
+
+  guardandoMasivo.value = true
+  let agregados = 0
+  let errores = 0
+
+  try {
+    // Envío secuencial para no saturar el backend en Render
+    for (const item of listosParaAgregarMasivo.value) {
+      try {
+        await axios.post(`${BASE_URL}/sorteo/excepciones`, {
+          matricula: item.matricula,
+          alumno: item.alumno,
+          motivo: motivoMasivo.value,
+          numero_casillero_fijo: item.numero_casillero_fijo
+        })
+        agregados++
+      } catch (err) {
+        errores++
+      }
+    }
+
+    if (agregados > 0) {
+      toast.success(`Se agregaron ${agregados} excepción(es) correctamente.`)
+      textoExcepcionesMasivas.value = ''
+      await cargarDatosIniciales()
+    }
+    if (errores > 0) {
+      toast.warning(`${errores} matrícula(s) no se pudieron guardar.`)
+    }
+  } finally {
+    guardandoMasivo.value = false
+  }
+}
 
 const todosAsignados = computed(() => {
   if (!resultadoSorteo.value) return []
@@ -1515,3 +1734,4 @@ function exportarListadoPDF() {
 
 onMounted(() => cargarDatosIniciales())
 </script>
+
